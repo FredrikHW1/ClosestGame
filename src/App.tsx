@@ -1,0 +1,69 @@
+import { useEffect, useRef } from 'react';
+import type { RoomState } from './game/types';
+import { useStore } from './net';
+import { sfx, unlockAudio } from './lib/sound';
+import { Home } from './screens/Home';
+import { Lobby } from './screens/Lobby';
+import { Game } from './screens/Game';
+import { Podium } from './screens/Podium';
+
+/** sound cues that depend on state changes rather than a single component */
+function useStateSounds(room: RoomState | null) {
+  const prev = useRef<RoomState | null>(null);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = room;
+    if (!room || !before || before.code !== room.code) return;
+    if (room.phase === 'intro' && (before.phase !== 'intro' || before.round !== room.round)) sfx.roundIntro();
+    if (room.phase === 'lobby' || room.phase === 'podium') {
+      if (room.players.length > before.players.length) sfx.join();
+      if (room.players.length < before.players.length) sfx.leave();
+    }
+    if (room.phase === 'question' && before.phase === 'question') {
+      const was = before.players.filter((p) => p.answered && p.id !== room.you).length;
+      const now = room.players.filter((p) => p.answered && p.id !== room.you).length;
+      if (now > was) sfx.otherLocked();
+    }
+  }, [room]);
+}
+
+export function App() {
+  const { room, connected, booting, notices, isHost } = useStore();
+  useStateSounds(room);
+
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+  }, []);
+
+  let screen;
+  if (booting && !room) screen = <div className="boot pixel">LOADING…</div>;
+  else if (!room) screen = <Home />;
+  else if (room.phase === 'lobby') screen = <Lobby room={room} />;
+  else if (room.phase === 'podium') screen = <Podium room={room} key={room.gameId} />;
+  else screen = <Game room={room} />;
+
+  return (
+    <>
+      {screen}
+      {!connected && !booting && room && (
+        <div className="reconnect box" role="status">
+          <span className="thinking">
+            <i />
+            <i />
+            <i />
+          </span>
+          {isHost ? 'Matchmaking offline: new players cannot join right now' : 'Reconnecting to the host… your seat is saved'}
+        </div>
+      )}
+      <div className="toasts" aria-live="polite">
+        {notices.map((n) => (
+          <div key={n.id} className={'toast box ' + n.kind}>
+            {n.text}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

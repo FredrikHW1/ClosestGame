@@ -1,1 +1,110 @@
-# ClosestGame
+# CLOSEST
+
+**Guess the number. Keep your hearts. Be the last one standing.**
+
+A pixel-art party game for 2–40 players. Everyone gets the same weird question (*"How many hearts does an octopus have?"*). Lock in a number before the timer runs out. The worst guesses lose a heart, run out of hearts and you're a ghost, and the last player standing wins.
+
+**No servers, no accounts, nothing to pay.** The host's browser *is* the game server. Players connect straight to it, browser to browser (WebRTC).
+
+---
+
+## Play it: three free options
+
+### 1. Just open the file (simplest)
+
+Open **`closest.html`** in Chrome, Edge or Firefox. That's the whole game in one file.
+
+- The host clicks **Host a room** and reads out the 4-letter code.
+- Everyone else opens the same `closest.html` on their own device (share it by Google Classroom, Teams, email or USB) and types the code.
+
+Everyone needs internet, because browsers use a free public matchmaking service to find each other. After that the game runs directly between the browsers.
+
+### 2. Get a free link with GitHub Pages (best for a class)
+
+1. Make a free account at <https://github.com>, then create a new **public** repository (e.g. `closest`).
+2. Click **Add file → Upload files**, upload `closest.html`, **rename it to `index.html`**, and commit.
+3. Go to **Settings → Pages**. Under *Build and deployment* choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
+4. After a minute your game is live at `https://YOUR-NAME.github.io/closest/`.
+
+When you host, the **invite link** (`…/closest/#ABCD`) drops players straight into your room.
+
+### 3. Netlify Drop / Cloudflare Pages
+
+Put `closest.html` in a folder, rename it to `index.html`, and drag the folder onto <https://app.netlify.com/drop>. Sign in with a free account so the site doesn't expire. Cloudflare Pages works the same way.
+
+---
+
+## How to play
+
+1. The host picks the **hearts** each player starts with, **how many players lose a heart each round**, the seconds per question and the categories. The lobby shows roughly how many rounds that will take.
+2. Each round everyone guesses a number. Shortcuts work: `2.5k`, `3 million`, `1,200`, `1 200`, `-89,2`.
+3. Guesses drop onto a number line and the answer slams down.
+4. **The worst guesses lose a heart.** Not answering in time also costs a heart.
+5. Out of hearts? You become a **ghost**. Ghosts can keep guessing for fun (shown faded on the line) but can't affect the game.
+6. Last survivor wins and takes the podium, followed by awards: Sharpshooter, Bullseye, Speed Demon and Wildest Guess.
+
+### Settings
+
+| Setting      | Options                | Notes                                                           |
+| ------------ | ---------------------- | --------------------------------------------------------------- |
+| Hearts each  | 1, 2, 3, 5             | more hearts = longer game                                       |
+| Lose a heart | 1, 2, 3, 5, 25%, 50%   | % = share of the players still alive (good for big classes)     |
+| Seconds      | 10, 20, 30             | time per question                                               |
+| Categories   | 9 categories           | 184 questions in total                                          |
+| Lock         | on / off               | stops new players joining (dropped players can still get back in) |
+
+Fair-play rules: everyone tied for the worst spot loses a heart together. Someone always survives a round: if *every* survivor would lose a heart (e.g. nobody answered), nobody does.
+
+**Host tools:** kick players (hover their tile), lock the room, **Skip** to hurry a step, **End** to return to the lobby, and **Play again** for an instant rematch.
+
+---
+
+## Good to know
+
+- **The host's tab runs the game.** Keep it open until the game ends. Switching to other tabs is fine, because the game clock runs in a background worker. If the host accidentally **refreshes**, the game is restored and players reconnect automatically. If the host **closes** the tab, the room ends.
+- **Players can refresh or lose Wi-Fi** and keep their seat and hearts. They reconnect automatically.
+- **Strict school networks** sometimes block direct browser-to-browser connections. If a few players can't join, add a TURN relay in `src/p2p/config.ts`. Metered.ca and ExpressTURN have free tiers. A PeerJS TURN server is already included as a best-effort fallback.
+- **Matchmaking** uses the free public PeerJS server (`0.peerjs.com`). It only helps browsers find each other and never sees the game. To use your own [peerjs-server](https://github.com/peers/peerjs-server), add `?signal=wss://your-server/` to the game's address.
+
+---
+
+## Building from source
+
+You need Node.js 20.19+ (<https://nodejs.org>).
+
+```bash
+npm install
+npm run dev        # development at http://localhost:5173 (also on your LAN)
+npm run build      # static site in dist/ – upload that folder anywhere
+npm run typecheck
+```
+
+### Adding your own questions
+
+Edit `src/game/questions.ts`:
+
+```ts
+['animals', 'How many hearts does an octopus have?', 3, 'hearts', 'Fun fact shown after the reveal.'],
+['history', 'In what year did the Titanic sink?', 1912, '', 'Fact…', { year: true }],
+```
+
+Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `tech`, `random`.
+
+### Project structure
+
+```
+src/game/      the game itself (runs in the host's browser)
+  engine.ts      rounds, timers, hearts, eliminations, awards, refresh snapshots
+  rules.ts       who loses a heart each round
+  questions.ts   184 questions
+src/p2p/       networking without a server
+  signal.ts      tiny client for the PeerJS matchmaking protocol
+  peers.ts       WebRTC data channels (host ↔ each player)
+  clock.ts       background-proof game clock (Web Worker)
+  config.ts      matchmaking + STUN/TURN settings
+src/net.ts     connects the UI to the engine (host) or to the host (player)
+src/screens/   Home, Lobby, Game, Podium
+src/components NumberLine reveal, survivors board, hearts, player list…
+src/pixel/     hand-drawn sprites, avatars, icons, confetti
+tools/         pixel-font generator
+```

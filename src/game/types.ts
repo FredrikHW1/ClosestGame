@@ -1,0 +1,117 @@
+export type Phase = 'lobby' | 'intro' | 'question' | 'reveal' | 'standings' | 'podium';
+
+export interface AvatarSpec {
+  kind: number;
+  color: number;
+  hat: number;
+}
+
+export interface PublicPlayer {
+  id: string;
+  name: string;
+  avatar: AvatarSpec;
+  hearts: number;
+  /** hearts at the start of this round */
+  prevHearts: number;
+  alive: boolean;
+  /** round in which the player ran out of hearts */
+  eliminatedRound: number | null;
+  /** current standing (alive players with equal hearts share a rank) */
+  rank: number;
+  /** rounds in which this player was the closest */
+  wins: number;
+  connected: boolean;
+  answered: boolean;
+  isHost: boolean;
+  /** joined after the current game started: watches and guesses for fun */
+  late: boolean;
+}
+
+export interface Settings {
+  hearts: number;
+  /** players losing a heart per round; negative = percentage of survivors */
+  cut: number;
+  seconds: number;
+  categories: string[];
+  locked: boolean;
+}
+
+export interface QuestionView {
+  text: string;
+  unit: string;
+  category: string;
+  year: boolean;
+}
+
+export interface GuessResult {
+  playerId: string;
+  /** null = an alive player who did not answer */
+  value: number | null;
+  distance: number;
+  /** 1 = closest among survivors. Ties share. 0 for ghosts and non-answers. */
+  place: number;
+  bullseye: boolean;
+  /** eliminated or late player guessing for fun */
+  ghost: boolean;
+  lostHeart: boolean;
+  eliminated: boolean;
+}
+
+export interface RevealView {
+  answer: number;
+  unit: string;
+  year: boolean;
+  fact: string;
+  results: GuessResult[];
+  /** everybody would have lost a heart, so nobody did */
+  voided: boolean;
+}
+
+export interface Award {
+  id: 'sharpshooter' | 'bullseye' | 'wildcard' | 'speedy';
+  playerId: string;
+  value: number;
+  guess?: number;
+  answer?: number;
+  question?: string;
+  unit?: string;
+  year?: boolean;
+}
+
+export interface RoomState {
+  code: string;
+  phase: Phase;
+  round: number;
+  hostId: string;
+  you: string;
+  yourGuess: number | null;
+  players: PublicPlayer[];
+  settings: Settings;
+  question: QuestionView | null;
+  reveal: RevealView | null;
+  awards: Award[] | null;
+  aliveCount: number;
+  phaseStartedAt: number;
+  phaseEndsAt: number;
+  serverNow: number;
+  gameId: number;
+}
+
+export type Result<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
+
+/* --------------------------------------------------- wire protocol (data channel) */
+
+export type ClientMsg =
+  | { t: 'join'; rid: number; token: string; name: string; avatar: AvatarSpec }
+  | { t: 'guess'; rid: number; value: number }
+  | { t: 'profile'; name: string; avatar: AvatarSpec }
+  | { t: 'leave' }
+  | { t: 'ping' };
+
+export type HostMsg =
+  | { t: 'ack'; rid: number; res: Result }
+  | { t: 'state'; s: RoomState }
+  | { t: 'kicked' }
+  | { t: 'replaced' }
+  | { t: 'closed' }
+  | { t: 'pong' };

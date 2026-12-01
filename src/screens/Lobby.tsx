@@ -1,0 +1,250 @@
+import { useState } from 'react';
+import { CATEGORIES, CUT_OPTIONS, cutLabel, estimateRounds, HEART_OPTIONS, MAX_PLAYERS, MIN_PLAYERS, SECONDS_OPTIONS } from '../game/constants';
+import type { RoomState } from '../game/types';
+import { AvatarEditor } from '../components/AvatarEditor';
+import { TopBar } from '../components/TopBar';
+import { actions, notify } from '../net';
+import { loadProfile, saveProfile, type Profile } from '../lib/profile';
+import { copyRoomLink, roomLink } from '../lib/share';
+import { sfx } from '../lib/sound';
+import { Avatar } from '../pixel/Avatar';
+import { Icon } from '../pixel/Icon';
+
+function Seg<T extends number>({
+  options,
+  value,
+  onPick,
+  disabled,
+  suffix,
+  label,
+}: {
+  options: T[];
+  value: T;
+  onPick: (v: T) => void;
+  disabled: boolean;
+  suffix?: string;
+  label?: (v: T) => string;
+}) {
+  return (
+    <div className="seg" role="radiogroup">
+      {options.map((o) => (
+        <button
+          key={o}
+          role="radio"
+          aria-checked={o === value}
+          className={o === value ? 'on' : ''}
+          disabled={disabled}
+          onClick={() => (sfx.click(), onPick(o))}
+        >
+          {label ? label(o) : o}
+          {suffix}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Lobby({ room }: { room: RoomState }) {
+  const isHost = room.hostId === room.you;
+  const host = room.players.find((p) => p.isHost);
+  const live = room.players.filter((p) => p.connected).length;
+  const [editing, setEditing] = useState(false);
+  const [profile, setProfile] = useState<Profile>(loadProfile);
+  const [starting, setStarting] = useState(false);
+  const s = room.settings;
+  const link = roomLink(room.code);
+  const players = [...room.players].sort((a, b) => Number(b.id === room.you) - Number(a.id === room.you));
+
+  const toggleCat = (id: string) => {
+    const next = s.categories.includes(id) ? s.categories.filter((c) => c !== id) : [...s.categories, id];
+    if (next.length === 0) return notify('Keep at least one category.', 'error');
+    sfx.click();
+    actions.settings({ categories: next });
+  };
+
+  const start = async () => {
+    setStarting(true);
+    const res = await actions.start();
+    setStarting(false);
+    if (!res.ok) notify(res.error, 'error');
+  };
+
+  return (
+    <div className="screen lobby">
+      <TopBar room={room} />
+      <div className="lobby-grid">
+        <div className="lobby-side">
+          <section className="box panel invite">
+            <h2 className="panel-title pixel">ROOM CODE</h2>
+            <div className="code-tiles big">
+              {room.code.split('').map((ch, i) => (
+                <span key={i} className="pixel" style={{ animationDelay: `${i * 80}ms` }}>
+                  {ch}
+                </span>
+              ))}
+            </div>
+            {link ? (
+              <button className="invite-link" onClick={() => copyRoomLink(room.code)} title="Copy link">
+                <span>{link.replace(/^https?:\/\//, '')}</span>
+                <Icon name="copy" px={2} />
+              </button>
+            ) : null}
+            <p className="small muted">
+              {link
+                ? 'Friends open the link, or type the code on the home screen.'
+                : 'Friends open CLOSEST on their own device and type this code.'}
+            </p>
+            {isHost && (
+              <p className="server-note small">
+                <Icon name="bolt" px={2} /> Your browser is running this game. Keep this tab open until the game is over.
+              </p>
+            )}
+          </section>
+
+          <section className="box panel settings">
+            <h2 className="panel-title pixel">
+              SETTINGS
+              {!isHost && <span className="small muted"> (host only)</span>}
+            </h2>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name="heart" px={2} /> Hearts each
+              </span>
+              <Seg options={HEART_OPTIONS} value={s.hearts} disabled={!isHost} onPick={(v) => actions.settings({ hearts: v })} />
+            </div>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name="heartBroken" px={2} /> Lose a heart
+              </span>
+              <Seg options={CUT_OPTIONS} value={s.cut} disabled={!isHost} label={cutLabel} onPick={(v) => actions.settings({ cut: v })} />
+            </div>
+            <p className="set-help small muted">
+              Each round the {s.cut < 0 ? `worst ${-s.cut}% of guesses` : s.cut === 1 ? 'worst guess' : `${s.cut} worst guesses`} lose a heart.
+              No answer also costs a heart. Last one standing wins.
+              {room.players.length >= 2 && ` About ${estimateRounds(room.players.length, s.hearts, s.cut)} rounds with ${room.players.length} players.`}
+            </p>
+            <div className="set-row">
+              <span className="set-label">Seconds</span>
+              <Seg options={SECONDS_OPTIONS} value={s.seconds} disabled={!isHost} onPick={(v) => actions.settings({ seconds: v })} suffix="s" />
+            </div>
+            <div className="set-label">Categories</div>
+            <div className="chips">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  className={'chip' + (s.categories.includes(c.id) ? ' on' : '')}
+                  disabled={!isHost}
+                  aria-pressed={s.categories.includes(c.id)}
+                  onClick={() => toggleCat(c.id)}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name={s.locked ? 'lock' : 'unlock'} px={2} /> {s.locked ? 'Locked: no new players' : 'Open to anyone with the code'}
+              </span>
+              {isHost && (
+                <button className="btn ghost small" onClick={() => (sfx.click(), actions.settings({ locked: !s.locked }))}>
+                  {s.locked ? 'UNLOCK' : 'LOCK'}
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <section className="box panel lobby-players">
+          <div className="lp-head">
+            <h2 className="panel-title pixel">
+              PLAYERS <span className="count">{room.players.length}</span>
+              <span className="muted small">/{MAX_PLAYERS}</span>
+            </h2>
+            <button className="btn ghost small" onClick={() => setEditing(true)}>
+              <Icon name="pencil" px={2} /> EDIT ME
+            </button>
+          </div>
+          <div className="ptiles">
+            {players.map((p, i) => (
+              <div
+                key={p.id}
+                className={'ptile' + (p.id === room.you ? ' me' : '') + (!p.connected ? ' gone' : '')}
+                style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
+              >
+                {p.isHost && <Icon name="crown" px={2} className="tile-crown" title="Host" />}
+                <Avatar spec={p.avatar} size={52} className="bob" />
+                <span className="tile-name">{p.name}</span>
+                {p.id === room.you && <span className="you-tag">YOU</span>}
+                {!p.connected && <span className="small muted">reconnecting…</span>}
+                {isHost && p.id !== room.you && (
+                  <button className="kick" onClick={() => actions.kick(p.id)} aria-label={`Remove ${p.name}`} title="Remove player">
+                    <Icon name="close" px={1} />
+                  </button>
+                )}
+              </div>
+            ))}
+            {room.players.length < 4 &&
+              Array.from({ length: 4 - room.players.length }, (_, i) => (
+                <div key={'empty' + i} className="ptile empty">
+                  <span className="pixel">?</span>
+                  <span className="small muted">waiting…</span>
+                </div>
+              ))}
+          </div>
+
+          <div className="lobby-cta">
+            {isHost ? (
+              <>
+                <button className="btn big" disabled={live < MIN_PLAYERS || starting} onClick={start}>
+                  <Icon name="play" px={3} /> START GAME
+                </button>
+                <span className="small muted">
+                  {live < MIN_PLAYERS ? `Need ${MIN_PLAYERS - live} more player${MIN_PLAYERS - live > 1 ? 's' : ''} to start` : `${s.hearts} heart${s.hearts > 1 ? 's' : ''} each · ${s.seconds}s per question`}
+                </span>
+              </>
+            ) : (
+              <div className="waiting">
+                <span className="thinking big">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>
+                  Waiting for <b>{host?.name ?? 'the host'}</b> to start
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {editing && (
+        <div className="modal-back" onClick={() => setEditing(false)}>
+          <div className="box panel modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Edit your player">
+            <h2 className="panel-title pixel">EDIT YOUR PLAYER</h2>
+            <AvatarEditor
+              profile={profile}
+              onChange={(p) => {
+                setProfile(p);
+                saveProfile(p);
+              }}
+            />
+            <div className="modal-actions">
+              <button
+                className="btn"
+                onClick={() => {
+                  const p = { ...profile, name: profile.name.trim() || 'Player' };
+                  saveProfile(p);
+                  actions.updateProfile(p);
+                  setEditing(false);
+                }}
+              >
+                SAVE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
