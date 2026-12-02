@@ -3,7 +3,7 @@ import { revealTimeline } from '../game/constants';
 import { Avatar } from '../pixel/Avatar';
 import { Icon } from '../pixel/Icon';
 import { useServerNow } from '../lib/hooks';
-import { Hearts } from './Hearts';
+import { BullseyeMeter, Hearts } from './Hearts';
 
 function Status({ p, room }: { p: PublicPlayer; room: RoomState }) {
   if (!p.connected) return <Icon name="plug" px={2} className="st-off" title="Disconnected" />;
@@ -28,7 +28,13 @@ export function PlayerList({ room }: { room: RoomState }) {
   const shown = room.reveal?.results.filter((r) => r.value !== null).length ?? 0;
   // during the reveal, hearts only break once the answer has landed
   const settled = room.phase !== 'reveal' || now - room.phaseStartedAt > revealTimeline(shown).pointsAt;
-  const view = (p: PublicPlayer) => (settled ? p : { ...p, hearts: p.prevHearts, alive: p.prevHearts > 0 && !p.late });
+  const prevCharge = (p: PublicPlayer) => {
+    const r = room.reveal?.results.find((x) => x.playerId === p.id);
+    if (!r || r.ghost || !r.bullseye) return p.charge;
+    return r.gainedHeart ? 1 : Math.max(0, p.charge - 1);
+  };
+  const view = (p: PublicPlayer) =>
+    settled ? p : { ...p, hearts: p.prevHearts, alive: p.prevHearts > 0 && !p.late, charge: prevCharge(p) };
   const players = room.players.map(view).sort((a, b) => {
     if (a.alive !== b.alive) return a.alive ? -1 : 1;
     if (a.alive) return b.hearts - a.hearts || a.name.localeCompare(b.name);
@@ -71,7 +77,10 @@ export function PlayerList({ room }: { room: RoomState }) {
                 </span>
                 <span className="phearts">
                   {p.alive ? (
-                    <Hearts hearts={p.hearts} max={max} px={dense ? 1 : 2} />
+                    <>
+                      {room.settings.bonus && p.charge > 0 && <BullseyeMeter charge={p.charge} px={1} />}
+                      <Hearts hearts={p.hearts} max={max} px={dense ? 1 : 2} />
+                    </>
                   ) : (
                     <span className="out-tag">
                       <Icon name="skull" px={dense ? 1 : 2} />

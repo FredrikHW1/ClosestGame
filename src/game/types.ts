@@ -20,6 +20,8 @@ export interface PublicPlayer {
   rank: number;
   /** rounds in which this player was the closest */
   wins: number;
+  /** bullseyes collected toward the next bonus heart (0 or 1) */
+  charge: number;
   connected: boolean;
   answered: boolean;
   isHost: boolean;
@@ -34,6 +36,8 @@ export interface Settings {
   seconds: number;
   categories: string[];
   locked: boolean;
+  /** two bullseyes earn an extra heart */
+  bonus: boolean;
 }
 
 export interface QuestionView {
@@ -55,6 +59,10 @@ export interface GuessResult {
   ghost: boolean;
   lostHeart: boolean;
   eliminated: boolean;
+  /** this bullseye completed the set and earned a bonus heart */
+  gainedHeart: boolean;
+  /** bullseyes toward the next bonus heart after this round */
+  charge: number;
 }
 
 export interface RevealView {

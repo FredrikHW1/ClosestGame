@@ -52,6 +52,7 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const losers = reveal.results.filter((r) => r.lostHeart);
   const knocked = losers.filter((r) => r.eliminated);
+  const gainers = reveal.results.filter((r) => r.gainedHeart);
 
   useEffect(() => {
     const at = (ms: number, fn: () => void) => {
@@ -63,6 +64,7 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
       at(tl.dropEnd, () => sfx.drumroll(tl.answerAt - tl.dropEnd)),
       at(tl.answerAt, () => sfx.reveal()),
       at(tl.pointsAt, () => (losers.some((r) => r.playerId === you) ? sfx.leave() : sfx.coin())),
+      at(tl.pointsAt + 500, () => gainers.length > 0 && sfx.bonus()),
     ];
     return () => ids.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,8 +154,20 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
         <span className="small muted">You:</span> <b>{withUnit(mine.value, reveal.unit, reveal.year)}</b>{' '}
         <span className="small muted">{mine.place === 1 ? '(closest!)' : `(#${mine.place})`}</span>
         {stage >= 3 && (
-          <span className={'verdict pixel ' + (mine.eliminated ? 'out' : mine.lostHeart ? 'hit' : 'safe')}>
-            {mine.eliminated ? 'OUT!' : mine.lostHeart ? '-1 HEART' : 'SAFE'}
+          <span
+            className={
+              'verdict pixel ' + (mine.gainedHeart ? 'gain' : mine.eliminated ? 'out' : mine.lostHeart ? 'hit' : mine.bullseye ? 'bull' : 'safe')
+            }
+          >
+            {mine.gainedHeart
+              ? '+1 HEART!'
+              : mine.eliminated
+                ? 'OUT!'
+                : mine.lostHeart
+                  ? '-1 HEART'
+                  : mine.bullseye && mine.charge > 0
+                    ? `BULLSEYE ${mine.charge}/2`
+                    : 'SAFE'}
           </span>
         )}
       </>
@@ -205,9 +219,18 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
                   <Icon name={r.value! < reveal.answer ? 'chevLeft' : 'chevRight'} px={2} />
                 </div>
               )}
-              {stage >= 3 && r.lostHeart ? (
+              {stage >= 3 && r.gainedHeart ? (
+                <div className="gain-mark">
+                  <Icon name="heart" px={2} />
+                  <b>+1</b>
+                </div>
+              ) : stage >= 3 && r.lostHeart ? (
                 <div className="hit-mark">
                   <Icon name={r.eliminated ? 'skull' : 'heartBroken'} px={2} />
+                </div>
+              ) : stage >= 3 && r.bullseye && !r.ghost ? (
+                <div className="bull-mark">
+                  <Icon name="target" px={1} />
                 </div>
               ) : (
                 (fewPlayers || isMe) && stage < 3 && <div className="guess-label">{isMe ? 'YOU' : p?.name}</div>
@@ -271,6 +294,14 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
                           <Icon name="heartBroken" px={2} />
                           <span>
                             <b>-1 HEART:</b> {names(losers.filter((r) => !r.eliminated).map((r) => r.playerId), byId)}
+                          </span>
+                        </div>
+                      )}
+                      {gainers.length > 0 && (
+                        <div className="dmg-row gain">
+                          <Icon name="heart" px={2} />
+                          <span>
+                            <b>BONUS HEART:</b> {names(gainers.map((r) => r.playerId), byId)}
                           </span>
                         </div>
                       )}

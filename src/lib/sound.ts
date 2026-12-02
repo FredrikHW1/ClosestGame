@@ -130,6 +130,10 @@ export const sfx = {
     tone(NOTE(83), 70, { vol: 0.07, delay });
     tone(NOTE(88), 180, { vol: 0.07, delay: delay + 70 });
   },
+  bonus: () => {
+    [72, 76, 79, 84, 88].forEach((n, i) => tone(NOTE(n), 90, { vol: 0.09, delay: i * 70, type: 'triangle' }));
+    tone(NOTE(96), 300, { vol: 0.07, delay: 360 });
+  },
   rankUp: () => tone(NOTE(76), 120, { vol: 0.07, slideTo: NOTE(88) }),
   fanfare: () => {
     const seq = [72, 72, 72, 76, 79, 76, 79, 84];

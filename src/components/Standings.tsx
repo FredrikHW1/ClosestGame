@@ -4,7 +4,7 @@ import { cutCount } from '../game/constants';
 import { sfx } from '../lib/sound';
 import { Avatar } from '../pixel/Avatar';
 import { Icon } from '../pixel/Icon';
-import { Hearts } from './Hearts';
+import { BullseyeMeter, Hearts } from './Hearts';
 
 interface Props {
   players: PublicPlayer[];
@@ -27,6 +27,7 @@ export function Standings({ players, you, round, maxHearts, cut, reveal }: Props
 
   const alive = players.filter((p) => p.alive).sort((a, b) => b.hearts - a.hearts || a.name.localeCompare(b.name));
   const outNow = players.filter((p) => p.eliminatedRound === round);
+  const gainedNow = new Set(reveal?.results.filter((r) => r.gainedHeart).map((r) => r.playerId) ?? []);
   const me = players.find((p) => p.id === you);
   const nextCut = cutCount(cut, alive.length);
   const lastHeart = alive.filter((p) => p.hearts === 1).length;
@@ -52,18 +53,42 @@ export function Standings({ players, you, round, maxHearts, cut, reveal }: Props
         </div>
       )}
 
+      {gainedNow.size > 0 && (
+        <div className="bonus-banner pop-in">
+          <Icon name="heart" px={3} />
+          <span className="pixel">BONUS HEART</span>
+          <span>
+            {alive
+              .filter((p) => gainedNow.has(p.id))
+              .map((p) => p.name)
+              .join(', ')}{' '}
+            hit two bullseyes!
+          </span>
+        </div>
+      )}
+
       <div className={'sv-grid' + (alive.length > 16 ? ' dense' : '')}>
         {alive.map((p, i) => {
           const lost = Math.max(0, p.prevHearts - p.hearts);
+          const gained = gainedNow.has(p.id) ? 1 : 0;
           return (
             <div
               key={p.id}
-              className={'sv-tile' + (p.id === you ? ' me' : '') + (lost ? ' hit' : '') + (p.hearts === 1 ? ' danger' : '')}
+              className={
+                'sv-tile' + (p.id === you ? ' me' : '') + (lost ? ' hit' : '') + (gained ? ' gain' : '') + (p.hearts === 1 ? ' danger' : '')
+              }
               style={{ animationDelay: `${Math.min(i, 20) * 35}ms` }}
             >
               <Avatar spec={p.avatar} size={alive.length > 16 ? 28 : 38} className="bob" />
               <span className="sv-name">{p.name}</span>
-              <Hearts hearts={p.hearts} max={maxHearts} breaking={show ? 0 : lost} px={alive.length > 16 ? 1 : 2} />
+              <Hearts
+                hearts={p.hearts}
+                max={maxHearts}
+                breaking={show ? 0 : lost}
+                gained={gained}
+                px={alive.length > 16 ? 1 : 2}
+              />
+              {p.charge > 0 && <BullseyeMeter charge={p.charge} px={1} />}
             </div>
           );
         })}

@@ -118,9 +118,29 @@ export function Lobby({ room }: { room: RoomState }) {
               </span>
               <Seg options={CUT_OPTIONS} value={s.cut} disabled={!isHost} label={cutLabel} onPick={(v) => actions.settings({ cut: v })} />
             </div>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name="target" px={1} /> Bonus heart
+              </span>
+              <div className="seg" role="radiogroup" aria-label="Bonus heart">
+                {[true, false].map((v) => (
+                  <button
+                    key={String(v)}
+                    role="radio"
+                    aria-checked={s.bonus === v}
+                    className={s.bonus === v ? 'on' : ''}
+                    disabled={!isHost}
+                    onClick={() => (sfx.click(), actions.settings({ bonus: v }))}
+                  >
+                    {v ? 'ON' : 'OFF'}
+                  </button>
+                ))}
+              </div>
+            </div>
             <p className="set-help small muted">
               Each round the {s.cut < 0 ? `worst ${-s.cut}% of guesses` : s.cut === 1 ? 'worst guess' : `${s.cut} worst guesses`} lose a heart.
               No answer also costs a heart. Last one standing wins.
+              {s.bonus && ' Two bullseyes (within 1% of the answer) earn a bonus heart.'}
               {room.players.length >= 2 && ` About ${estimateRounds(room.players.length, s.hearts, s.cut)} rounds with ${room.players.length} players.`}
             </p>
             <div className="set-row">

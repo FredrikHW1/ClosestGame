@@ -3,7 +3,7 @@ export const MAX_PLAYERS = 40;
 export const NAME_MAX = 14;
 
 /** Avatar option counts – the art lives in src/pixel, the engine only validates indices. */
-export const AVATAR_KIND_COUNT = 10;
+export const AVATAR_KIND_COUNT = 22;
 export const AVATAR_COLORS = [
   '#9be22d', // lime
   '#ff6fae', // pink
@@ -15,8 +15,14 @@ export const AVATAR_COLORS = [
   '#e9eef2', // snow
   '#2fe0b0', // mint
   '#6b8cff', // cobalt
+  '#c98a4b', // caramel
+  '#5a5f68', // charcoal
+  '#ffb3d1', // bubblegum
+  '#ff3fd2', // magenta
+  '#8fe8ff', // ice
+  '#3f9a4a', // forest
 ];
-export const AVATAR_HAT_COUNT = 7;
+export const AVATAR_HAT_COUNT = 19;
 
 export const CATEGORIES = [
   { id: 'animals', label: 'Animals' },
@@ -42,6 +48,10 @@ export const SECONDS_OPTIONS = [10, 20, 30];
 export const DEFAULT_HEARTS = 3;
 export const DEFAULT_CUT = -25;
 export const DEFAULT_SECONDS = 20;
+/** bullseyes needed to earn a bonus heart */
+export const BULLSEYES_FOR_HEART = 2;
+/** nobody can stack more hearts than this */
+export const MAX_HEARTS = 9;
 
 export function cutLabel(cut: number) {
   return cut < 0 ? `${-cut}%` : String(cut);

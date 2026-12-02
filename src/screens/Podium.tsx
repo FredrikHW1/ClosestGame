@@ -36,7 +36,7 @@ function awardText(a: Award) {
 
 function Step({ p, place, you, max }: { p: PublicPlayer | undefined; place: 1 | 2 | 3; you: string; max: number }) {
   return (
-    <div className={`pod pod-${place}`}>
+    <div className={`pod pod-${place}` + (p ? '' : ' none')}>
       {p ? (
         <div className="pod-player">
           {place === 1 && <Icon name="crown" px={4} className="pod-crown" />}
@@ -48,7 +48,7 @@ function Step({ p, place, you, max }: { p: PublicPlayer | undefined; place: 1 | 
           <div className="pod-fate">{p.alive ? <Hearts hearts={p.hearts} max={max} px={2} /> : fate(p)}</div>
         </div>
       ) : (
-        <div className="pod-player empty" />
+        <div className="pod-player empty" aria-hidden />
       )}
       <div className="pod-block">
         <span className="pixel">{place}</span>

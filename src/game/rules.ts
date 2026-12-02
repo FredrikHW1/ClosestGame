@@ -35,6 +35,8 @@ export function judgeRound({ answer, scale, alive, guesses, cut }: RoundInput): 
       ghost,
       lostHeart: false,
       eliminated: false,
+      gainedHeart: false,
+      charge: 0,
     };
   };
 

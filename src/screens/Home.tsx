@@ -6,6 +6,7 @@ import { loadProfile, randomName, saveProfile, type Profile } from '../lib/profi
 import { sfx } from '../lib/sound';
 import { Icon } from '../pixel/Icon';
 import { Avatar } from '../pixel/Avatar';
+import { NetworkCheck } from '../components/NetworkCheck';
 
 function codeFromUrl() {
   const m = location.hash.match(/^#([a-z]{4})$/i) ?? location.search.match(/[?&]room=([a-z]{4})/i);
@@ -14,10 +15,12 @@ function codeFromUrl() {
 
 const DEMO = [
   { kind: 0, color: 0, hat: 0 },
+  { kind: 11, color: 4, hat: 7 },
   { kind: 1, color: 1, hat: 2 },
-  { kind: 2, color: 3, hat: 0 },
+  { kind: 21, color: 11, hat: 0 },
+  { kind: 14, color: 2, hat: 9 },
   { kind: 3, color: 2, hat: 4 },
-  { kind: 4, color: 5, hat: 0 },
+  { kind: 17, color: 15, hat: 15 },
 ];
 
 export function Home() {
@@ -26,6 +29,7 @@ export function Home() {
   const urlCode = codeFromUrl();
   const [code, setCode] = useState(urlCode);
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
+  const [checking, setChecking] = useState(false);
 
   const update = (p: Profile) => {
     setProfile(p);
@@ -154,10 +158,20 @@ export function Home() {
               <span className="howto-n pixel">3</span>
               <span>The worst guesses lose a heart. Lose them all and you're out. Last one standing wins!</span>
             </li>
+            <li>
+              <span className="howto-n pixel">+</span>
+              <span>Nail two answers (within 1%) and you earn a bonus heart.</span>
+            </li>
           </ol>
         </section>
       </div>
-      <footer className="foot small muted">2 to 40 players · no accounts · no servers · works in any modern browser</footer>
+      <footer className="foot small muted">
+        2 to 40 players · no accounts · no servers ·{' '}
+        <button className="linkish" onClick={() => setChecking(true)}>
+          network check
+        </button>
+      </footer>
+      {checking && <NetworkCheck onClose={() => setChecking(false)} />}
     </div>
   );
 }

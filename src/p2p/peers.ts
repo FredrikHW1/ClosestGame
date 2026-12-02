@@ -6,7 +6,7 @@
  *   ICE candidates flow both ways, then a direct data channel opens and
  *   the signaling server is no longer involved in the game.
  */
-import { ICE_SERVERS, ID_PREFIX } from './config';
+import { getIceServers, ID_PREFIX, relayConfigured, relayReady } from './config';
 import { randomString, Signal, SignalError, type SignalMessage } from './signal';
 
 /*
@@ -69,6 +69,8 @@ export class HostNet {
   onSignalLost: () => void = () => {};
   readonly signal: Signal;
   private conns = new Map<string, HostConn>();
+  /** candidates that arrive while we are still fetching relay credentials */
+  private early = new Map<string, RTCIceCandidateInit[]>();
 
   constructor(code: string, token?: string) {
     this.signal = new Signal(hostPeerId(code), token);
@@ -90,8 +92,10 @@ export class HostNet {
     if (!p || !cid || !m.src) return;
     if (m.type === 'OFFER' && p.sdp) {
       this.conns.get(cid)?.pc.close();
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-      const conn: HostConn = { pc, peer: m.src, channel: null, pending: [], remoteSet: false, open: false };
+      this.early.set(cid, this.early.get(cid) ?? []);
+      const pc = new RTCPeerConnection({ iceServers: await getIceServers() });
+      const conn: HostConn = { pc, peer: m.src, channel: null, pending: this.early.get(cid) ?? [], remoteSet: false, open: false };
+      this.early.delete(cid);
       this.conns.set(cid, conn);
       pc.onicecandidate = (e) => {
         if (e.candidate) this.signal.send('CANDIDATE', conn.peer, candidatePayload(cid, e.candidate.toJSON()));
@@ -124,7 +128,10 @@ export class HostNet {
       }
     } else if (m.type === 'CANDIDATE' && p.candidate) {
       const conn = this.conns.get(cid);
-      if (!conn) return;
+      if (!conn) {
+        this.early.get(cid)?.push(p.candidate);
+        return;
+      }
       if (conn.remoteSet) await conn.pc.addIceCandidate(p.candidate).catch(() => {});
       else conn.pending.push(p.candidate);
     }
@@ -173,8 +180,10 @@ export class ClientNet {
   constructor(readonly code: string) {}
 
   /** resolves when the data channel to the host is open */
-  async connect(timeoutMs = 20_000): Promise<void> {
+  async connect(timeoutMs?: number): Promise<void> {
     this.closed = false;
+    await relayReady;
+    timeoutMs ??= relayConfigured() ? 30_000 : 20_000;
     if (!this.signal) {
       this.signal = new Signal(ID_PREFIX + 'p-' + randomString(12));
       await this.signal.open();
@@ -183,7 +192,7 @@ export class ClientNet {
     const host = hostPeerId(this.code);
     const cid = 'dc_' + randomString(10);
     this.pc?.close();
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const pc = new RTCPeerConnection({ iceServers: await getIceServers() });
     this.pc = pc;
     const channel = pc.createDataChannel(cid, { ordered: true });
     this.channel = channel;
@@ -200,7 +209,14 @@ export class ClientNet {
         reject(err);
       };
       const timer = setTimeout(
-        () => fail(new Error("Couldn't connect to the host. They may be on a network that blocks games, or the room has closed.")),
+        () =>
+          fail(
+            new Error(
+              relayConfigured()
+                ? "Couldn't reach the host's browser. Is their tab still open?"
+                : "Couldn't connect to the host. School and work networks often block this: try the Network check at the bottom of the home screen.",
+            ),
+          ),
         timeoutMs,
       );
 

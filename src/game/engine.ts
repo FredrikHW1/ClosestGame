@@ -12,7 +12,9 @@ import {
   DEFAULT_CUT,
   DEFAULT_HEARTS,
   DEFAULT_SECONDS,
+  BULLSEYES_FOR_HEART,
   HEART_OPTIONS,
+  MAX_HEARTS,
   INTRO_MS,
   LATE_GRACE_MS,
   MAX_PLAYERS,
@@ -60,6 +62,8 @@ interface Player {
   guessAt: number;
   late: boolean;
   stats: Stats;
+  /** bullseyes toward the next bonus heart */
+  charge: number;
   /** when a disconnected lobby player will be removed */
   dropAt: number | null;
 }
@@ -109,6 +113,7 @@ export class Engine {
     seconds: DEFAULT_SECONDS,
     categories: CATEGORIES.map((c) => c.id),
     locked: false,
+    bonus: true,
   };
 
   private deck: Question[] = [];
@@ -254,6 +259,7 @@ export class Engine {
       guessAt: 0,
       late,
       stats: emptyStats(),
+      charge: 0,
       dropAt: null,
     };
     this.players.set(p.id, p);
@@ -306,6 +312,7 @@ export class Engine {
     if (!patch || typeof patch !== 'object') return;
     if (typeof patch.locked === 'boolean') this.settings.locked = patch.locked;
     if (!this.inGame) {
+      if (typeof patch.bonus === 'boolean') this.settings.bonus = patch.bonus;
       if (HEART_OPTIONS.includes(Number(patch.hearts))) this.settings.hearts = Number(patch.hearts);
       if (CUT_OPTIONS.includes(Number(patch.cut))) this.settings.cut = Number(patch.cut);
       if (SECONDS_OPTIONS.includes(Number(patch.seconds))) this.settings.seconds = Number(patch.seconds);
@@ -341,6 +348,7 @@ export class Engine {
         elimDistance: Infinity,
         guess: null,
         late: false,
+        charge: 0,
         dropAt: null,
       });
       p.stats = emptyStats();
@@ -477,6 +485,18 @@ export class Engine {
           r.eliminated = true;
         }
       }
+      // two on-point guesses earn a bonus heart
+      if (this.settings.bonus && !r.ghost && r.bullseye && p.alive) {
+        p.charge++;
+        if (p.charge >= BULLSEYES_FOR_HEART) {
+          p.charge = 0;
+          if (p.hearts < MAX_HEARTS) {
+            p.hearts++;
+            r.gainedHeart = true;
+          }
+        }
+      }
+      r.charge = p.charge;
     }
     this.recomputeRanks();
     this.reveal = { answer: q.answer, unit: q.unit, year: !!q.year, fact: q.fact, results, voided };
@@ -577,6 +597,7 @@ export class Engine {
       eliminatedRound: p.eliminatedRound,
       rank: p.rank,
       wins: p.stats.wins,
+      charge: p.charge,
       connected: !!p.conn,
       answered: p.guess !== null,
       isHost: p.id === this.hostId,
@@ -641,12 +662,12 @@ export class Engine {
       const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
       const e = new Engine(d.code, hooks);
       for (const p of d.players as Player[]) {
-        e.players.set(p.id, { ...p, conn: null, elimDistance: p.elimDistance ?? Infinity, dropAt: null });
+        e.players.set(p.id, { ...p, conn: null, elimDistance: p.elimDistance ?? Infinity, charge: p.charge ?? 0, dropAt: null });
       }
       e.hostId = d.hostId;
       e.phase = d.phase;
       e.round = d.round;
-      e.settings = d.settings;
+      e.settings = { ...d.settings, bonus: d.settings.bonus ?? true };
       e.deck = (d.deck as string[]).map((id) => byId.get(id)).filter(Boolean) as Question[];
       e.current = d.current ? byId.get(d.current) ?? null : null;
       e.reveal = d.reveal && { ...d.reveal, results: d.reveal.results.map((r: { distance: number | null }) => ({ ...r, distance: r.distance ?? Infinity })) };

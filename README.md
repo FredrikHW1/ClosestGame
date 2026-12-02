@@ -40,8 +40,9 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 2. Each round everyone guesses a number. Shortcuts work: `2.5k`, `3 million`, `1,200`, `1 200`, `-89,2`.
 3. Guesses drop onto a number line and the answer slams down.
 4. **The worst guesses lose a heart.** Not answering in time also costs a heart.
-5. Out of hearts? You become a **ghost**. Ghosts can keep guessing for fun (shown faded on the line) but can't affect the game.
-6. Last survivor wins and takes the podium, followed by awards: Sharpshooter, Bullseye, Speed Demon and Wildest Guess.
+5. **Bullseye bonus:** land within 1% of the answer twice and you earn an extra heart. A small target meter shows your progress.
+6. Out of hearts? You become a **ghost**. Ghosts can keep guessing for fun (shown faded on the line) but can't affect the game.
+7. Last survivor wins and takes the podium, followed by awards: Sharpshooter, Bullseye, Speed Demon and Wildest Guess.
 
 ### Settings
 
@@ -50,7 +51,8 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 | Hearts each  | 1, 2, 3, 5             | more hearts = longer game                                       |
 | Lose a heart | 1, 2, 3, 5, 25%, 50%   | % = share of the players still alive (good for big classes)     |
 | Seconds      | 10, 20, 30             | time per question                                               |
-| Categories   | 9 categories           | 184 questions in total                                          |
+| Categories   | 9 categories           | 333 questions in total                                          |
+| Bonus heart  | on / off               | two bullseyes (within 1% of the answer) earn an extra heart     |
 | Lock         | on / off               | stops new players joining (dropped players can still get back in) |
 
 Fair-play rules: everyone tied for the worst spot loses a heart together. Someone always survives a round: if *every* survivor would lose a heart (e.g. nobody answered), nobody does.
@@ -63,7 +65,7 @@ Fair-play rules: everyone tied for the worst spot loses a heart together. Someon
 
 - **The host's tab runs the game.** Keep it open until the game ends. Switching to other tabs is fine, because the game clock runs in a background worker. If the host accidentally **refreshes**, the game is restored and players reconnect automatically. If the host **closes** the tab, the room ends.
 - **Players can refresh or lose Wi-Fi** and keep their seat and hearts. They reconnect automatically.
-- **Strict school networks** sometimes block direct browser-to-browser connections. If a few players can't join, add a TURN relay in `src/p2p/config.ts`. Metered.ca and ExpressTURN have free tiers. A PeerJS TURN server is already included as a best-effort fallback.
+- **School Wi-Fi:** many school networks block direct browser-to-browser connections, so the game works at home but not at school. The fix is a free Cloudflare relay that carries the game over port 443, like any secure website. It takes about 10 minutes to set up once, and then works for everyone who plays from your link. See **[SCHOOL-WIFI.md](SCHOOL-WIFI.md)**. Tap **network check** at the bottom of the start screen to see what a network blocks.
 - **Matchmaking** uses the free public PeerJS server (`0.peerjs.com`). It only helps browsers find each other and never sees the game. To use your own [peerjs-server](https://github.com/peers/peerjs-server), add `?signal=wss://your-server/` to the game's address.
 
 ---
@@ -96,7 +98,7 @@ Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `te
 src/game/      the game itself (runs in the host's browser)
   engine.ts      rounds, timers, hearts, eliminations, awards, refresh snapshots
   rules.ts       who loses a heart each round
-  questions.ts   184 questions
+  questions.ts   333 questions (edit this file to add your own)
 src/p2p/       networking without a server
   signal.ts      tiny client for the PeerJS matchmaking protocol
   peers.ts       WebRTC data channels (host ↔ each player)

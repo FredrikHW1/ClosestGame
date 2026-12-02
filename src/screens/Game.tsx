@@ -9,7 +9,7 @@ import { actions, notify } from '../net';
 import { formatNumber, parseGuess, withUnit } from '../lib/format';
 import { categoryLabel } from '../lib/hooks';
 import { cutCount } from '../game/constants';
-import { Hearts } from '../components/Hearts';
+import { BullseyeMeter, Hearts } from '../components/Hearts';
 import { sfx } from '../lib/sound';
 import { Avatar } from '../pixel/Avatar';
 import { Icon } from '../pixel/Icon';
@@ -44,6 +44,21 @@ function Question({ room }: { room: RoomState }) {
   useEffect(() => {
     if (!locked) inputRef.current?.focus();
   }, [locked]);
+
+  /* phone number pads have no minus key and no letters, so offer buttons for both */
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
+  const toggleSign = () => {
+    const t = text.trim();
+    setText(t.startsWith('-') ? t.slice(1) : '-' + t);
+    inputRef.current?.focus();
+  };
+  const SUFFIXES = ['thousand', 'million', 'billion'];
+  const current = SUFFIXES.find((w) => new RegExp(`\\s${w}$`, 'i').test(text.trim()));
+  const setSuffix = (word: string) => {
+    const base = text.trim().replace(/\s*(thousand|million|billion|[kmbt]n?)$/i, '');
+    setText(current === word ? base : `${base || '1'} ${word}`);
+    inputRef.current?.focus();
+  };
 
   const submit = async () => {
     if (parsed === null || locked || sending) {
@@ -80,6 +95,12 @@ function Question({ room }: { room: RoomState }) {
         <div className="my-hearts">
           <Hearts hearts={me.hearts} max={room.settings.hearts} px={3} />
           {me.hearts === 1 && <span className="last-heart pixel">LAST HEART!</span>}
+          {room.settings.bonus && (
+            <span className={'bonus-hint' + (me.charge > 0 ? ' hot' : '')}>
+              <BullseyeMeter charge={me.charge} px={2} />
+              {me.charge > 0 ? 'One more bullseye = +1 heart!' : '2 bullseyes = +1 heart'}
+            </span>
+          )}
         </div>
       )}
       {!locked ? (
@@ -108,9 +129,27 @@ function Question({ room }: { room: RoomState }) {
           <button className="btn big lockin" disabled={parsed === null || sending}>
             LOCK IN
           </button>
+          <div className="num-tools" role="group" aria-label="Number helpers">
+            <button type="button" className="tool sign" onPointerDown={keepFocus} onClick={toggleSign} aria-label="Make negative or positive">
+              <span className="pixel">-/+</span>
+            </button>
+            {!q.year &&
+              SUFFIXES.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  className={'tool' + (current === w ? ' on' : '')}
+                  onPointerDown={keepFocus}
+                  onClick={() => setSuffix(w)}
+                  aria-pressed={current === w}
+                >
+                  {w}
+                </button>
+              ))}
+          </div>
           <div className="parse-hint small">
             {text.trim() === '' ? (
-              <span className="muted">Tip: you can type 2.5k, 3 million, 1,200…</span>
+              <span className="muted">Type a number. Use the buttons for minus or millions.</span>
             ) : parsed === null ? (
               <span className="bad">That doesn't look like a number</span>
             ) : (
