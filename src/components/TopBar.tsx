@@ -27,7 +27,15 @@ export function MuteButton() {
 
 export function Logo({ small }: { small?: boolean }) {
   return (
-    <div className={'logo pixel' + (small ? ' small' : '')} aria-label="Closest">
+    <div
+      className={'logo pixel' + (small ? ' small' : '')}
+      role="button"
+      tabIndex={0}
+      title="Reload"
+      aria-label="CLOSEST: reload the page"
+      onClick={() => location.reload()}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && location.reload()}
+    >
       CL<span className="logo-o">O</span>SEST
     </div>
   );

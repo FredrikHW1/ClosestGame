@@ -170,6 +170,11 @@ function saveSnapshot() {
   }, 500);
 }
 
+/* reload / tab close: save right away instead of waiting for the timer */
+window.addEventListener('pagehide', () => {
+  if (engine && hostNet) store(SNAP_KEY, JSON.stringify({ token: hostNet.token, engine: engine.serialize() }));
+});
+
 function hostHooks() {
   return {
     send: (cid: string, msg: HostMsg) => (cid === LOCAL ? deliver(msg) : hostNet?.send(cid, msg)),

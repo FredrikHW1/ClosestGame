@@ -4130,3 +4130,34 @@ svg.icon {
     height: 42px;
   }
 }
+
+/* clickable logo (reloads the page) */
+.logo[role='button'] {
+  cursor: pointer;
+  user-select: none;
+}
+.logo[role='button']:hover {
+  filter: brightness(1.15);
+}
+.logo[role='button']:active {
+  transform: translateY(2px);
+}
+
+/* wide screens: public rooms fills the rest of the right column */
+@media (min-width: 1261px) {
+  .home-side {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .home-side .public-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .home-side .pub-list {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+  }
+}
