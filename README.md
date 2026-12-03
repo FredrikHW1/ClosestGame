@@ -96,14 +96,16 @@ You need Node.js 20.19+ (<https://nodejs.org>).
 
 ```bash
 npm install
-npm run dev        # development at http://localhost:5173 (also on your LAN)
-npm run build      # static site in dist/ – upload that folder anywhere
+npm run build      # builds the whole game into index.html (one file)
+npm run build:dev  # readable test build in test/out/closest.html
 npm run typecheck
 ```
 
+The page template is `app.html`; `index.html` is generated, so don't edit it by hand. Testing tools are in `test/`, and project notes for Claude Code are in `CLAUDE.md`.
+
 ### Adding your own questions
 
-Edit `src/game/questions.ts`:
+Easiest: use **MY CATEGORIES** in the game. To add built-in questions, append them to the END of `src/game/questions.ts` (the Daily 5 relies on the order of the first 333):
 
 ```ts
 ['animals', 'How many hearts does an octopus have?', 3, 'hearts', 'Fun fact shown after the reveal.'],

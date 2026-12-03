@@ -5,10 +5,12 @@
   "description": "CLOSEST: a serverless pixel-art party game. Guess the number, keep your hearts, be the last one standing.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview --host",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "build": "node tools/build.mjs",
+    "build:dev": "node tools/build.mjs dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "serve:test": "node test/static.mjs test/out/closest.html 4000",
+    "signal:test": "node test/signal-server.mjs 9000",
+    "worker:test": "node test/worker-host.mjs 4001"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -19,6 +21,8 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "^5.8.0",
-    "vite": "^7.0.0"
+    "vite": "^7.0.0",
+    "esbuild": "^0.25.0",
+    "ws": "^8.18.0"
   }
 }

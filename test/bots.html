@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>bots</title><pre id="log"></pre>
+<script>
+// TEST-ONLY: N bot players speaking the real CLOSEST WebRTC protocol, all in one tab.
+const q = new URLSearchParams(location.search);
+const SIG = q.get('signal'), CODE = q.get('code'), N = Number(q.get('n') || 10), ANSWER_SCALE = 1;
+const HOST = 'closest-pixel-game-v2-' + CODE;
+const log = (t) => (document.getElementById('log').textContent += t + '\n');
+window.botStats = { open: 0, joined: 0, guesses: 0, states: 0 };
+const names = ['Aisha','Mateo','Ingrid','Yusuf','Nora','Emil','Sofie','Jonas','Liam','Ella','Noah','Maja','Ali','Frida','Theo','Selma','Oliver','Astrid','Leo','Ida','Felix','Wilma','Hugo','Saga','Elias','Tuva','Isak','Hedda','Adam','Thea','Kasper','Alma','Magnus','Iben','Sander','Vilde','Even','Live','Tobias'];
+function bot(i) {
+  const id = 'closest-pixel-game-v2-p-bot' + i + Math.random().toString(36).slice(2, 8);
+  const ws = new WebSocket(`${SIG}peerjs?key=peerjs&id=${id}&token=t${i}x&version=1`);
+  const pc = new RTCPeerConnection({ iceServers: [] });
+  const ch = pc.createDataChannel('closest', { ordered: true });
+  const cid = 'c' + i + Math.random().toString(36).slice(2, 6);
+  let lastRound = -1;
+  ws.onmessage = async (e) => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'OPEN') {
+      pc.onicecandidate = (ev) => ev.candidate && ws.send(JSON.stringify({ type: 'CANDIDATE', dst: HOST, payload: { candidate: ev.candidate.toJSON(), type: 'data', connectionId: cid } }));
+      await pc.setLocalDescription(await pc.createOffer());
+      ws.send(JSON.stringify({ type: 'OFFER', dst: HOST, payload: { sdp: pc.localDescription.toJSON(), type: 'data', connectionId: cid, label: cid, serialization: 'json', reliable: true, metadata: {}, browser: 'chrome' } }));
+    } else if (m.type === 'ANSWER') await pc.setRemoteDescription(m.payload.sdp);
+    else if (m.type === 'CANDIDATE') await pc.addIceCandidate(m.payload.candidate).catch(() => {});
+  };
+  ch.onopen = () => { botStats.open++; ch.send(JSON.stringify({ t: 'join', rid: 1, token: 'bot-token-' + i + '-xyz', name: names[i % names.length], avatar: { kind: i % 10, color: (i * 3) % 10, hat: i % 7 } })); };
+  ch.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'ack' && m.rid === 1 && m.res.ok) botStats.joined++;
+    if (m.t !== 'state') return;
+    botStats.states++;
+    const s = m.s;
+    if (s.phase === 'question' && s.round !== lastRound) {
+      lastRound = s.round;
+      if (i % 11 === 5) return; // a few bots fall asleep sometimes
+      setTimeout(() => { botStats.guesses++; ch.send(JSON.stringify({ t: 'guess', rid: 100 + s.round, value: Math.round(Math.random() * 2000) })); }, 400 + Math.random() * 5000);
+    }
+  };
+}
+for (let i = 0; i < N; i++) setTimeout(() => bot(i), i * 60);
+</script>
