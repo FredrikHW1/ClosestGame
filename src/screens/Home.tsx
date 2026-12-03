@@ -8,6 +8,8 @@ import { Icon } from '../pixel/Icon';
 import { Avatar } from '../pixel/Avatar';
 import { NetworkCheck } from '../components/NetworkCheck';
 import { DailyCard } from '../components/DailyCard';
+import { CategoryEditor } from '../components/CategoryEditor';
+import { useCustom } from '../lib/custom';
 import { PublicLobbies } from '../components/PublicLobbies';
 import { openDaily } from '../lib/route';
 
@@ -33,6 +35,9 @@ export function Home() {
   const [code, setCode] = useState(urlCode);
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [checking, setChecking] = useState(false);
+  const [editingCats, setEditingCats] = useState(false);
+  const myCats = useCustom();
+  const myQuestions = myCats.reduce((n, c) => n + c.questions.length, 0);
 
   const update = (p: Profile) => {
     setProfile(p);
@@ -120,6 +125,11 @@ export function Home() {
                 <Icon name="play" px={3} /> {busy === 'create' ? 'OPENING ROOM…' : 'HOST A ROOM'}
               </button>
               <p className="small muted host-hint">Your browser becomes the game server. No sign-up, nothing to pay.</p>
+              <button className="btn ghost my-cats-btn" onClick={() => setEditingCats(true)}>
+                <Icon name="pencil" px={2} />
+                {myCats.length === 0 ? 'MAKE YOUR OWN CATEGORIES' : `MY CATEGORIES · ${myCats.length}`}
+                {myCats.length > 0 && <span className="my-cats-sub">{myQuestions} questions</span>}
+              </button>
               <div className="or">
                 <span>or join a friend</span>
               </div>
@@ -180,6 +190,7 @@ export function Home() {
         </button>
       </footer>
       {checking && <NetworkCheck onClose={() => setChecking(false)} />}
+      {editingCats && <CategoryEditor onClose={() => setEditingCats(false)} />}
     </div>
   );
 }

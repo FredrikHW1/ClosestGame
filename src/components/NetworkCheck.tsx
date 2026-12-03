@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { checkNetwork, type CheckState, type NetworkReport } from '../p2p/diagnose';
 import { relayConfigured } from '../p2p/config';
@@ -45,7 +46,7 @@ export function NetworkCheck({ onClose }: { onClose: () => void }) {
     else verdict = "This network blocks direct connections (common at schools). Whoever runs the game website can switch on the free relay: see SCHOOL-WIFI.md.";
   }
 
-  return (
+  return createPortal(
     <div className="modal-back" onClick={onClose}>
       <div className="box panel modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Network check">
         <h2 className="panel-title pixel">NETWORK CHECK</h2>
@@ -61,6 +62,7 @@ export function NetworkCheck({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

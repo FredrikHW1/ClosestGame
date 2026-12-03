@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CATEGORIES, CUT_OPTIONS, cutLabel, estimateRounds, HEART_OPTIONS, MAX_PLAYERS, MIN_PLAYERS, SECONDS_OPTIONS } from '../game/constants';
+import { useEffect, useRef, useState } from 'react';
+import { categoryInfo, CUT_OPTIONS, cutLabel, estimateRounds, HEART_OPTIONS, MAX_PLAYERS, MIN_PLAYERS, SECONDS_OPTIONS } from '../game/constants';
 import type { RoomState } from '../game/types';
 import { AvatarEditor } from '../components/AvatarEditor';
 import { TopBar } from '../components/TopBar';
@@ -10,6 +10,8 @@ import { sfx } from '../lib/sound';
 import { Avatar } from '../pixel/Avatar';
 import { Icon } from '../pixel/Icon';
 import { useBeaconStatus } from '../p2p/lobbies';
+import { CategoryEditor } from '../components/CategoryEditor';
+import type { IconName } from '../pixel/sprites';
 
 function Seg<T extends number>({
   options,
@@ -54,13 +56,24 @@ export function Lobby({ room }: { room: RoomState }) {
   const [starting, setStarting] = useState(false);
   const listing = useBeaconStatus();
   const s = room.settings;
+  const [editingCats, setEditingCats] = useState(false);
+  const catalog = room.catalog ?? [];
+  const mine = catalog.filter((c) => c.custom);
+  const inPlay = catalog.filter((c) => s.categories.includes(c.id)).reduce((n, c) => n + c.count, 0);
   const link = roomLink(room.code);
   const players = [...room.players].sort((a, b) => Number(b.id === room.you) - Number(a.id === room.you));
 
+  // quick taps: build on the last choice, not on a room update that hasn't arrived yet
+  const catsRef = useRef(s.categories);
+  useEffect(() => {
+    catsRef.current = s.categories;
+  }, [s.categories]);
   const toggleCat = (id: string) => {
-    const next = s.categories.includes(id) ? s.categories.filter((c) => c !== id) : [...s.categories, id];
+    const cur = catsRef.current;
+    const next = cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id];
     if (next.length === 0) return notify('Keep at least one category.', 'error');
     sfx.click();
+    catsRef.current = next;
     actions.settings({ categories: next });
   };
 
@@ -149,20 +162,46 @@ export function Lobby({ room }: { room: RoomState }) {
               <span className="set-label">Seconds</span>
               <Seg options={SECONDS_OPTIONS} value={s.seconds} disabled={!isHost} onPick={(v) => actions.settings({ seconds: v })} suffix="s" />
             </div>
-            <div className="set-label">Categories</div>
-            <div className="chips">
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c.id}
-                  className={'chip' + (s.categories.includes(c.id) ? ' on' : '')}
-                  disabled={!isHost}
-                  aria-pressed={s.categories.includes(c.id)}
-                  onClick={() => toggleCat(c.id)}
-                >
-                  {c.label}
-                </button>
-              ))}
+            <div className="set-row cat-head">
+              <span className="set-label">Categories</span>
+              <span className="small muted">{inPlay} questions in play</span>
             </div>
+            <div className="chips cat-chips">
+              {catalog.map((c) => {
+                const info = categoryInfo(c.id, c.label);
+                const on = s.categories.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    className={'chip cat-pick' + (on ? ' on' : '') + (c.custom ? ' mine' : '')}
+                    style={{ '--cat': info.color } as {}}
+                    disabled={!isHost}
+                    aria-pressed={on}
+                    title={c.custom ? `${c.count} questions made by the host` : info.blurb}
+                    onClick={() => toggleCat(c.id)}
+                  >
+                    <Icon name={info.icon as IconName} px={2} />
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+            {isHost && (
+              <div className="cat-tools">
+                <button className="btn ghost small" onClick={() => setEditingCats(true)}>
+                  <Icon name="pencil" px={2} /> {mine.length ? 'EDIT MY CATEGORIES' : 'MAKE YOUR OWN'}
+                </button>
+                {mine.length > 0 && (
+                  <button className="btn ghost small" onClick={() => (sfx.click(), (catsRef.current = mine.map((c) => c.id)), actions.settings({ categories: catsRef.current }))}>
+                    ONLY MINE
+                  </button>
+                )}
+                <button className="btn ghost small" onClick={() => (sfx.click(), (catsRef.current = catalog.map((c) => c.id)), actions.settings({ categories: catsRef.current }))}>
+                  ALL
+                </button>
+              </div>
+            )}
+            {editingCats && <CategoryEditor onClose={() => setEditingCats(false)} />}
             <div className="set-row">
               <span className="set-label">
                 <Icon name={s.locked ? 'lock' : 'unlock'} px={2} /> {s.locked ? 'Locked: no new players' : 'Open to anyone with the code'}

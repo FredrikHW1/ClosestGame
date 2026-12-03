@@ -25,17 +25,30 @@ export const AVATAR_COLORS = [
 export const AVATAR_HAT_COUNT = 19;
 
 export const CATEGORIES = [
-  { id: 'animals', label: 'Animals' },
-  { id: 'space', label: 'Space' },
-  { id: 'body', label: 'Human body' },
-  { id: 'earth', label: 'Planet Earth' },
-  { id: 'history', label: 'History' },
-  { id: 'food', label: 'Food' },
-  { id: 'sport', label: 'Sport' },
-  { id: 'tech', label: 'Science & tech' },
-  { id: 'random', label: 'Wild cards' },
+  { id: 'animals', label: 'Weird Creatures', blurb: 'Octopus hearts and sloth bathroom breaks', color: '#7ee07a', icon: 'paw' },
+  { id: 'space', label: 'Space Is Huge', blurb: 'Stupidly big numbers, out there', color: '#a77bff', icon: 'star' },
+  { id: 'body', label: 'Your Weird Body', blurb: "Things your body does that you didn't ask for", color: '#ff8fb8', icon: 'heart' },
+  { id: 'earth', label: 'Extreme Earth', blurb: 'The hottest, deepest, tallest and wettest', color: '#4fe3ff', icon: 'globe' },
+  { id: 'history', label: 'Time Travel', blurb: 'Guess the year it happened', color: '#ffd23f', icon: 'clock' },
+  { id: 'food', label: 'Snack Attack', blurb: 'Food facts to chew on', color: '#ff9a3d', icon: 'burger' },
+  { id: 'sport', label: 'Sweaty Records', blurb: 'Fastest, highest, longest', color: '#ff4d5e', icon: 'ball' },
+  { id: 'tech', label: 'Mad Science', blurb: 'Lightning, lasers and lab coats', color: '#8fe8ff', icon: 'bolt' },
+  { id: 'games', label: 'Games & Screens', blurb: 'Minecraft, Mario, Monopoly and more', color: '#ff3fd2', icon: 'gamepad' },
+  { id: 'gross', label: 'Gross Out', blurb: 'Snot, poop and bugs. Sorry.', color: '#b4ff39', icon: 'drip' },
+  { id: 'random', label: 'Totally Random', blurb: 'Anything goes', color: '#f6ead0', icon: 'dice' },
 ] as const;
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
+
+/** custom categories made on the start screen start with this */
+export const CUSTOM_PREFIX = 'my-';
+export const CUSTOM_COLOR = '#ffb3d1';
+
+/** label, colour and icon for any category id (built-in or custom) */
+export function categoryInfo(id: string, customLabel?: string) {
+  const c = CATEGORIES.find((x) => x.id === id);
+  if (c) return { label: c.label as string, blurb: c.blurb as string, color: c.color as string, icon: c.icon as string };
+  return { label: customLabel || 'My category', blurb: 'Made by the host', color: CUSTOM_COLOR, icon: 'pencil' };
+}
 
 /** Starting hearts */
 export const HEART_OPTIONS = [1, 2, 3, 5];

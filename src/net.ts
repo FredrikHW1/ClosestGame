@@ -13,6 +13,7 @@ import { sfx } from './lib/sound';
 import { startClock } from './p2p/clock';
 import { ClientNet, HostNet, SignalError } from './p2p/peers';
 import { LobbyBeacon } from './p2p/lobbies';
+import { loadCustom, onCustomChange } from './lib/custom';
 
 export interface Notice {
   id: number;
@@ -148,7 +149,7 @@ function syncBeacon(room: RoomState) {
   if (s.locked) return beacon.sync(null, 'locked');
   beacon.sync({
     host: host.name,
-    avatar: host.avatar,
+    avatar: { kind: host.avatar.kind, color: host.avatar.color, hat: host.avatar.hat },
     players: room.players.filter((p) => p.connected).length,
     phase: room.phase === 'lobby' ? 'lobby' : room.phase === 'podium' ? 'podium' : 'game',
     round: room.round,
@@ -191,6 +192,9 @@ function wireHost(net: HostNet) {
         break;
       case 'guess':
         ack(m.rid, me ? engine.guess(me.id, m.value) : { ok: false, error: 'Rejoin the room first.' });
+        break;
+      case 'draft':
+        if (me) engine.draft(me.id, m.value);
         break;
       case 'profile':
         if (me) engine.updateProfile(me.id, m.name, m.avatar);
@@ -361,6 +365,7 @@ export const actions = {
       try {
         const net = await openHostNet(code);
         const e = new Engine(code, hostHooks());
+        e.setCustom(loadCustom());
         startHosting(e, net);
         const res = e.join(LOCAL, getToken(), profile.name, profile.avatar);
         if (!res.ok) return res;
@@ -396,6 +401,13 @@ export const actions = {
     }
     return request({ t: 'guess', rid: ++rid, value });
   },
+  /** what's typed so far (not locked in): counts if the timer runs out */
+  draft(value: number | null) {
+    if (engine) {
+      const me = engine.playerByConn(LOCAL);
+      if (me) engine.draft(me.id, value);
+    } else client?.send({ t: 'draft', value } satisfies ClientMsg);
+  },
   updateProfile(profile: Profile) {
     if (engine) {
       const me = engine.playerByConn(LOCAL);
@@ -412,6 +424,9 @@ export const actions = {
   playAgain: hostOnly((e) => e.start()),
 };
 
+/* the host edited its own categories while a room is open */
+onCustomChange(() => engine?.setCustom(loadCustom()));
+
 /* ================================================================== BOOT */
 
 /** after a refresh, put the tab back where it was */
@@ -425,6 +440,7 @@ async function boot() {
       const { token, engine: snap } = JSON.parse(raw ?? 'null');
       const e = Engine.restore(snap, hostHooks());
       if (!e) throw new Error('no snapshot');
+      e.setCustom(loadCustom());
       const net = await openHostNet(s.code, token);
       startHosting(e, net);
       const p = loadProfile();

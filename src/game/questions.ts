@@ -2,7 +2,8 @@ import type { CategoryId } from './constants';
 
 export interface Question {
   id: string;
-  category: CategoryId;
+  /** a built-in CategoryId, or a custom category id (my-…) */
+  category: string;
   text: string;
   answer: number;
   unit: string;
@@ -182,21 +183,21 @@ const ROWS: Row[] = [
   ['tech', 'How many elements are on the periodic table?', 118, 'elements', 'The four newest were officially named in 2016: nihonium, moscovium, tennessine and oganesson.'],
   ['tech', 'How fast does sound travel through air at 20 °C?', 343, 'metres per second', 'About 343 m/s. In water it travels over four times faster.'],
   ['tech', 'What is absolute zero, the coldest temperature possible?', -273.15, '°C', 'At -273.15 °C, atoms have the least possible energy.', { scale: 150 }],
-  ['tech', 'In what year was the first YouTube video uploaded?', 2005, '', '"Me at the zoo", a 19-second clip about elephants, was uploaded in April 2005.', { year: true }],
+  ['games', 'In what year was the first YouTube video uploaded?', 2005, '', '"Me at the zoo", a 19-second clip about elephants, was uploaded in April 2005.', { year: true }],
   ['tech', 'How much did ENIAC, one of the first general-purpose computers, weigh?', 27, 'tonnes', 'About 27 tonnes, and it filled a large room. Your phone is millions of times more powerful.'],
   ['tech', 'In what year was the first text message (SMS) sent?', 1992, '', 'It was sent from a computer to a phone and said "Merry Christmas".', { year: true }],
   ['tech', 'About how many times does lightning strike Earth every second?', 44, 'strikes', 'About 44 times a second, or around 1.4 billion flashes a year.'],
   ['tech', 'How hot can a bolt of lightning get?', 30000, '°C', 'Up to about 30,000 °C, several times hotter than the surface of the Sun.'],
-  ['tech', 'In what year was the full version of Minecraft released?', 2011, '', 'Minecraft 1.0 was released in November 2011 after two years of public testing.', { year: true, scale: 30 }],
+  ['games', 'In what year was the full version of Minecraft released?', 2011, '', 'Minecraft 1.0 was released in November 2011 after two years of public testing.', { year: true, scale: 30 }],
   ['tech', 'How much would one litre of solid gold weigh?', 19.3, 'kg', 'Gold is about 19.3 times denser than water.'],
   ['tech', 'Roughly how many years can a plastic bottle take to break down?', 450, 'years', 'Estimates are around 450 years, and it breaks into microplastics rather than disappearing.'],
   ['tech', 'How many possible first moves does White have in chess?', 20, 'moves', '16 pawn moves (each pawn one or two squares) plus 4 knight moves.'],
   ['tech', 'In what year was the QR code invented?', 1994, '', 'Denso Wave invented it in Japan in 1994 to track car parts.', { year: true }],
   ['tech', 'Bluetooth is named after a Viking king, Harald Bluetooth. Around what year did he die?', 986, '', 'Harald Bluetooth, who united Denmark and Norway, died around 985 or 986. The logo combines his initials in runes.', { year: true }],
-  ['tech', 'In what year was the arcade game Pong released?', 1972, '', 'Atari released Pong in 1972, one of the first hit video games.', { year: true }],
-  ['tech', 'What is the highest possible score in the original Pac-Man?', 3333360, 'points', 'A perfect game scores 3,333,360: every dot, ghost and fruit until the game glitches out on level 256.'],
-  ['tech', 'In what year was the original Nintendo Game Boy released?', 1989, '', 'The Game Boy came out in 1989, often bundled with Tetris.', { year: true }],
-  ['tech', 'How many different block shapes are there in Tetris?', 7, 'shapes', 'Seven tetrominoes, often named after letters: I, O, T, S, Z, J and L.'],
+  ['games', 'In what year was the arcade game Pong released?', 1972, '', 'Atari released Pong in 1972, one of the first hit video games.', { year: true }],
+  ['games', 'What is the highest possible score in the original Pac-Man?', 3333360, 'points', 'A perfect game scores 3,333,360: every dot, ghost and fruit until the game glitches out on level 256.'],
+  ['games', 'In what year was the original Nintendo Game Boy released?', 1989, '', 'The Game Boy came out in 1989, often bundled with Tetris.', { year: true }],
+  ['games', 'How many different block shapes are there in Tetris?', 7, 'shapes', 'Seven tetrominoes, often named after letters: I, O, T, S, Z, J and L.'],
 
   /* ------------------------------------------------------------ RANDOM */
   ['random', "How many different ways can a 3x3 Rubik's Cube be arranged?", 43252003274489856000, 'combinations', 'About 43 quintillion. Yet any position can be solved in 20 moves or fewer.'],
@@ -219,7 +220,7 @@ const ROWS: Row[] = [
   ['random', 'How many strings does a concert harp have?', 47, 'strings', '47 strings and 7 pedals. The red strings are all Cs.'],
   ['random', "How much did the most expensive painting ever sold at auction cost, Leonardo's Salvator Mundi?", 450000000, 'US dollars', 'It sold for about 450 million US dollars in 2017.'],
   ['random', 'Roughly how many words does an average person speak per day?', 16000, 'words', 'One study found an average of about 16,000 words a day, for both men and women.'],
-  ['random', 'How many squares are on a Monopoly board?', 40, 'squares', '40 squares: 28 properties, plus Go, Jail, Free Parking, Go to Jail, taxes and cards.'],
+  ['games', 'How many squares are on a Monopoly board?', 40, 'squares', '40 squares: 28 properties, plus Go, Jail, Free Parking, Go to Jail, taxes and cards.'],
   ['random', 'How many cards are in a standard deck, without jokers?', 52, 'cards', 'And there are more ways to shuffle them than atoms on Earth.'],
   /* ===================================================== MORE QUESTIONS (v3) */
   /* animals */
@@ -356,7 +357,7 @@ const ROWS: Row[] = [
   /* tech */
   ['tech', 'In what year was the first computer mouse built?', 1964, '', 'Douglas Engelbart built the first mouse in 1964. It was made of wood.', { year: true }],
   ['tech', 'What is the speed record for a train?', 603, 'km/h', 'A Japanese maglev train hit 603 km/h in 2015, floating on magnets.'],
-  ['tech', 'In what year were the first Pokémon games released?', 1996, '', 'Pokémon Red and Green came out in Japan in 1996 for the Game Boy.', { year: true, scale: 50 }],
+  ['games', 'In what year were the first Pokémon games released?', 1996, '', 'Pokémon Red and Green came out in Japan in 1996 for the Game Boy.', { year: true, scale: 50 }],
   ['tech', 'How many megabytes fit on a classic 3.5-inch floppy disk?', 1.44, 'MB', '1.44 MB: less than a single phone photo today.'],
   ['tech', 'In what year did the first scheduled passenger airline flight take place?', 1914, '', 'In 1914 a flying boat carried one passenger across Tampa Bay in Florida.', { year: true }],
   ['tech', 'How fast did the Concorde fly?', 2180, 'km/h', 'About 2,180 km/h, more than twice the speed of sound. London to New York took about 3.5 hours.'],
@@ -369,7 +370,7 @@ const ROWS: Row[] = [
   ['tech', 'In what year was the first Wi-Fi standard released?', 1997, '', 'The first Wi-Fi standard (802.11) came out in 1997, with a top speed of just 2 Mbit/s.', { year: true, scale: 50 }],
   ['tech', 'How many volts can the strongest electric eel produce?', 860, 'volts', 'Volta\'s electric eel can discharge up to 860 volts, the strongest of any animal.'],
   ['tech', 'What percentage of the air we breathe is oxygen?', 21, '%', 'About 21%. Most of the rest (78%) is nitrogen.'],
-  ['tech', 'In what year was the original Super Mario Bros. released?', 1985, '', 'Super Mario Bros. came out in 1985 for the NES and sold over 40 million copies.', { year: true, scale: 50 }],
+  ['games', 'In what year was the original Super Mario Bros. released?', 1985, '', 'Super Mario Bros. came out in 1985 for the NES and sold over 40 million copies.', { year: true, scale: 50 }],
 
   /* random */
   ['random', 'How many words are in current use in the Oxford English Dictionary?', 171000, 'words', 'About 171,000 words in current use, plus around 47,000 obsolete ones.'],
@@ -388,7 +389,54 @@ const ROWS: Row[] = [
   ['random', 'How many people need to be in a room for a 50% chance that two share a birthday?', 23, 'people', 'Only 23! This famous surprise is called the birthday paradox.'],
   ['random', 'How many metres can a garden snail travel in an hour?', 50, 'metres', 'About 50 metres an hour at top speed, if it does not stop for lunch.'],
   ['random', 'What is the maximum number of Friday the 13ths in a single year?', 3, 'Fridays', 'Three. Every year has at least one.', { scale: 5 }],
+
+  /* ------------------------------------------------- GAMES & SCREENS */
+  ['games', 'How many hearts does a Minecraft player have at full health?', 10, 'hearts', 'Ten hearts, and each heart is worth two health points.', { scale: 20 }],
+  ['games', 'What is the smallest number of obsidian blocks you need to build a Nether portal in Minecraft?', 10, 'blocks', 'Ten, if you leave out the four corners. With corners it takes 14.', { scale: 20 }],
+  ['games', 'How many real-life minutes does one full Minecraft day (day + night) last?', 20, 'minutes', 'Twenty minutes: about ten of daylight, then dusk, night and dawn.'],
+  ['games', 'How many Pokémon were in the very first Pokémon games?', 151, 'Pokémon', 'The original 151, from Bulbasaur to Mew.'],
+  ['games', 'How many different Pokémon types are there?', 18, 'types', 'Eighteen. Fairy was the newest, added in 2013.'],
+  ['games', 'How many players drop into a normal Fortnite Battle Royale match?', 100, 'players', 'A hundred players jump from the Battle Bus, and one player or team wins.'],
+  ['games', 'How many dots does Pac-Man have to eat to clear the first maze?', 240, 'dots', '240 small dots, plus 4 big power pellets that let him eat the ghosts.'],
+  ['games', 'How many levels are in the original Super Mario Bros.?', 32, 'levels', '8 worlds with 4 levels each. Warp pipes let you skip most of them.'],
+  ['games', 'How many lines do you have to clear at once to score a "Tetris"?', 4, 'lines', 'Four at once, which only the long I-piece can do.', { scale: 5 }],
+  ['games', 'In what year did the first PlayStation come out in Japan?', 1994, '', 'December 1994. It reached Europe and the US the next year.', { year: true, scale: 50 }],
+  ['games', 'In what year did the Nintendo Switch come out?', 2017, '', 'March 2017. You could play it on the TV or carry it around.', { year: true, scale: 50 }],
+  ['games', 'In what year did Wordle go viral?', 2021, '', 'Josh Wardle made it for his partner and released it in October 2021.', { year: true, scale: 50 }],
+  ['games', 'How many guesses do you get in Wordle?', 6, 'guesses', 'Six tries to find the five-letter word.', { scale: 10 }],
+  ['games', 'How many characters could a tweet have before 2017?', 140, 'characters', 'It was 140 until Twitter doubled it to 280 in 2017.'],
+  ['games', 'How many cards are in a classic UNO deck?', 108, 'cards', '108 cards, including the dreaded Wild Draw Four.'],
+  ['games', 'How much money does each player start with in classic Monopoly?', 1500, 'dollars', '$1,500 in the classic version, in a rainbow of paper notes.'],
+  ['games', 'How many letter tiles are in an English Scrabble set?', 100, 'tiles', '100 tiles, including 2 blanks.'],
+  ['games', 'How many points is the letter Q worth in English Scrabble?', 10, 'points', 'Ten points, the most of any letter (tied with Z).', { scale: 10 }],
+  ['games', 'How many squares are on a Scrabble board?', 225, 'squares', 'A 15 × 15 grid: 225 squares.'],
+  ['games', 'How many dominoes are in a standard double-six set?', 28, 'dominoes', 'Every pair from blank-blank up to six-six: 28 tiles.'],
+  ['games', 'How many squares are on a standard Battleship grid?', 100, 'squares', 'Ten rows (A to J) by ten columns: 100 squares to fire at.'],
+  ['games', 'How many blocks are in a standard Jenga set?', 54, 'blocks', '54 blocks, stacked in 18 layers of three.'],
+
+  /* -------------------------------------------------------- GROSS OUT */
+  ['gross', 'How many times a day does the average person fart?', 14, 'farts', 'Doctors usually say about 5 to 15 times a day. Totally normal.'],
+  ['gross', 'How many days can a cockroach live without its head?', 7, 'days', 'About a week. It breathes through holes in its body and finally dies of thirst.', { scale: 14 }],
+  ['gross', 'How much poop does an average adult make per day?', 128, 'grams', 'A big review of studies found a typical amount of about 128 grams a day.'],
+  ['gross', 'How many kinds of bacteria have been found living in human mouths?', 700, 'kinds', 'Over 700 species. Most are harmless, and some even help you.'],
+  ['gross', 'How many eggs can a single housefly lay in its life?', 500, 'eggs', 'Around 500, in batches of about a hundred, often on poop or rotting food.'],
+  ['gross', 'How many times its own body weight in blood can a mosquito drink?', 3, 'times', 'Up to about three times its own weight. Only female mosquitoes bite.', { scale: 5 }],
+  ['gross', 'How many times its own body weight can a dung beetle pull?', 1141, 'times', 'One kind of dung beetle can pull 1,141 times its own weight, like a person pulling six buses.'],
+  ['gross', "What is the pH of a vulture's stomach acid? (7 is neutral, lower is more acidic)", 1, 'pH', 'Close to 1, strong enough to kill the germs in rotting meat.', { scale: 7 }],
+  ['gross', 'About how many litres of spit does a person make each day?', 1, 'litres', 'Somewhere between half a litre and a litre and a half.', { scale: 2 }],
+  ['gross', 'How long can a fish tapeworm grow inside a person?', 10, 'metres', 'Around 10 metres. That is longer than a bus.'],
+  ['gross', 'Up to how many hairs a day is it normal to lose?', 100, 'hairs', 'About 50 to 100 a day, so check your hairbrush.'],
+  ['gross', 'How many litres of pee does an adult make in a day?', 1.5, 'litres', 'About 1 to 2 litres, depending on how much you drink.', { scale: 3 }],
+  ['gross', 'Up to how many dead skin cells do you shed every minute?', 40000, 'cells', 'Roughly 30,000 to 40,000 a minute. New skin keeps growing underneath.'],
+  ['gross', 'How many months does it take a big toenail to grow back completely?', 18, 'months', 'About 12 to 18 months. Fingernails take only about six.'],
+  ['gross', 'How many bacteria can live in one cubic centimetre of a used kitchen sponge?', 54000000000, 'bacteria', 'A 2017 study found up to about 54 billion. That is more than people on Earth, in a sugar cube of sponge.'],
+  ['gross', 'About how many litres of snot and mucus does your body make every day?', 1, 'litres', 'Around a litre, most of which you swallow without noticing.', { scale: 2 }],
+  ['gross', 'How many hours after a meal does an owl cough up a pellet of bones and fur?', 8, 'hours', 'Usually around 6 to 10 hours after eating.', { scale: 16 }],
+  ['gross', 'How many teeth can a shark go through in its lifetime?', 30000, 'teeth', 'Sharks keep growing new rows of teeth, and some lose about 30,000 in a lifetime.'],
 ];
+
+/** questions that existed before Games & Gross were added: the Daily 5 deals only from these so past dailies never change */
+export const DAILY_BASE_COUNT = 333;
 
 export const QUESTIONS: Question[] = ROWS.map(([category, text, answer, unit, fact, opts], i) => ({
   id: `${category}-${i}`,

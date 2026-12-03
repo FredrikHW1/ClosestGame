@@ -7,12 +7,14 @@ interface Props {
   year: boolean;
   /** called with a valid number; resolve when it has been handled */
   onSubmit: (value: number) => Promise<void> | void;
+  /** what's typed so far: used as the guess if the timer runs out */
+  onDraft?: (value: number | null) => void;
 }
 
 const SUFFIXES = ['thousand', 'million', 'billion'];
 
 /** number input with phone-friendly helpers: minus, thousand / million / billion */
-export function AnswerForm({ unit, year, onSubmit }: Props) {
+export function AnswerForm({ unit, year, onSubmit, onDraft }: Props) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -21,6 +23,13 @@ export function AnswerForm({ unit, year, onSubmit }: Props) {
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  const draftFn = useRef(onDraft);
+  draftFn.current = onDraft;
+  useEffect(() => {
+    const t = setTimeout(() => draftFn.current?.(parsed), 120);
+    return () => clearTimeout(t);
+  }, [parsed]);
 
   /* phone number pads have no minus key and no letters, so offer buttons for both */
   const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
@@ -106,6 +115,7 @@ export function AnswerForm({ unit, year, onSubmit }: Props) {
         ) : (
           <span>
             = <b>{formatNumber(parsed, year)}</b>
+            <span className="muted"> · counts even if time runs out</span>
           </span>
         )}
       </div>

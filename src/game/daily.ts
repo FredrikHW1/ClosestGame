@@ -7,7 +7,7 @@
  * question bank has been used, then the deck is reshuffled.
  */
 import { BULLSEYE_TOLERANCE } from './constants';
-import { QUESTIONS, type Question } from './questions';
+import { DAILY_BASE_COUNT, QUESTIONS, type Question } from './questions';
 
 export const DAILY_COUNT = 5;
 export const DAILY_SECONDS = 20;
@@ -43,7 +43,7 @@ function rng(seed: number) {
 }
 
 /** sorted by text hash so the order doesn't depend on where questions sit in the file */
-const BASE = [...QUESTIONS].sort((a, b) => hash(a.text) - hash(b.text) || a.text.localeCompare(b.text));
+const BASE = QUESTIONS.slice(0, DAILY_BASE_COUNT).sort((a, b) => hash(a.text) - hash(b.text) || a.text.localeCompare(b.text));
 
 export function dailyQuestions(day: number): Question[] {
   const perDeck = Math.floor(BASE.length / DAILY_COUNT);

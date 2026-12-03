@@ -4,6 +4,8 @@ export interface AvatarSpec {
   kind: number;
   color: number;
   hat: number;
+  /** a hand-drawn character (see pixel/drawing.ts); replaces `kind` when set */
+  px?: string;
 }
 
 export interface PublicPlayer {
@@ -46,6 +48,8 @@ export interface QuestionView {
   text: string;
   unit: string;
   category: string;
+  /** display name of the category (custom categories have host-made names) */
+  label: string;
   year: boolean;
 }
 
@@ -105,6 +109,15 @@ export interface RoomState {
   phaseEndsAt: number;
   serverNow: number;
   gameId: number;
+  /** every category this room can use, including the host's own */
+  catalog: CatalogEntry[];
+}
+
+export interface CatalogEntry {
+  id: string;
+  label: string;
+  count: number;
+  custom: boolean;
 }
 
 export type Result<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
@@ -114,6 +127,8 @@ export type Result<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
 export type ClientMsg =
   | { t: 'join'; rid: number; token: string; name: string; avatar: AvatarSpec }
   | { t: 'guess'; rid: number; value: number }
+  /** what the player has typed so far: counts as their guess if time runs out */
+  | { t: 'draft'; value: number | null }
   | { t: 'profile'; name: string; avatar: AvatarSpec }
   | { t: 'leave' }
   | { t: 'ping' };

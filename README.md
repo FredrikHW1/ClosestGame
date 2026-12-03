@@ -51,7 +51,7 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 | Hearts each  | 1, 2, 3, 5             | more hearts = longer game                                       |
 | Lose a heart | 1, 2, 3, 5, 25%, 50%   | % = share of the players still alive (good for big classes)     |
 | Seconds      | 10, 20, 30             | time per question                                               |
-| Categories   | 9 categories           | 333 questions in total                                          |
+| Categories   | 11 categories + your own | 373 built-in questions, plus any you make yourself              |
 | Bonus heart  | on / off               | two bullseyes (within 1% of the answer) earn an extra heart     |
 | Lock         | on / off               | stops new players joining (dropped players can still get back in) |
 
@@ -60,6 +60,18 @@ Fair-play rules: everyone tied for the worst spot loses a heart together. Someon
 **Host tools:** kick players (hover their tile), lock the room, **Skip** to hurry a step, **End** to return to the lobby, and **Play again** for an instant rematch.
 
 ---
+
+## Draw your own character
+
+In **Your player**, open the **DRAW** tab and tap **NEW**. You get a 16×16 pixel editor with a pencil, eraser, fill bucket, colour picker, mirror mode (paint both sides at once), undo/redo, move, flip and clear. You can start from a blank board or from one of the ready-made characters. The first three colours follow the colour you pick for your player, so you can recolour a drawing later, and hats still fit on top. Drawings are saved in your browser (up to 16), and everyone in the room sees yours.
+
+## Your own categories
+
+On the start screen, tap **MAKE YOUR OWN CATEGORIES** (under Host a room). Name a category, then add questions. Each question needs a number as its answer, and can have a unit and a fun fact. They're saved in your browser. When you host, they show up in the room's category list next to the built-in ones. **ONLY MINE** plays just yours, and you can edit them from the lobby too. **COPY SHARE CODE** gives you a code that a friend (or your other device) can paste into **IMPORT A CODE**.
+
+## Time running out
+
+If the timer hits zero before you press LOCK IN, whatever number you'd typed still counts as your guess. Only an empty box costs you a heart for not answering.
 
 ## Daily 5 (single player)
 
@@ -98,7 +110,7 @@ Edit `src/game/questions.ts`:
 ['history', 'In what year did the Titanic sink?', 1912, '', 'Fact…', { year: true }],
 ```
 
-Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `tech`, `random`.
+Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `tech`, `games`, `gross`, `random`.
 
 ### Project structure
 
@@ -106,7 +118,7 @@ Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `te
 src/game/      the game itself (runs in the host's browser)
   engine.ts      rounds, timers, hearts, eliminations, awards, refresh snapshots
   rules.ts       who loses a heart each round
-  questions.ts   333 questions (edit this file to add your own)
+  questions.ts   373 questions (or make your own in the game: MY CATEGORIES)
 src/p2p/       networking without a server
   signal.ts      tiny client for the PeerJS matchmaking protocol
   peers.ts       WebRTC data channels (host ↔ each player)

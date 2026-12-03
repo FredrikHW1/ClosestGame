@@ -7,7 +7,7 @@ import { TopBar } from '../components/TopBar';
 import { actions, notify } from '../net';
 import { withUnit } from '../lib/format';
 import { AnswerForm } from '../components/AnswerForm';
-import { categoryLabel } from '../lib/hooks';
+import { CatChip } from '../components/CatChip';
 import { cutCount } from '../game/constants';
 import { BullseyeMeter, Hearts } from '../components/Hearts';
 import { sfx } from '../lib/sound';
@@ -22,7 +22,7 @@ function Intro({ room }: { room: RoomState }) {
       <div className="intro-of muted">
         {room.aliveCount} survivors left · {cutCount(room.settings.cut, room.aliveCount)} will lose a heart
       </div>
-      {room.question && <div className="cat-chip big">{categoryLabel(room.question.category)}</div>}
+      {room.question && <CatChip id={room.question.category} label={room.question.label} big blurb />}
       <div className="intro-bar" aria-hidden>
         <i />
       </div>
@@ -47,7 +47,7 @@ function Question({ room }: { room: RoomState }) {
   return (
     <div className="question">
       <div className="q-meta">
-        <span className="cat-chip">{categoryLabel(q.category)}</span>
+        <CatChip id={q.category} label={q.label} />
       </div>
       <h1 className="q-text">{q.text}</h1>
       <Countdown endsAt={room.phaseEndsAt} totalSeconds={room.settings.seconds} locked={locked} />
@@ -71,7 +71,7 @@ function Question({ room }: { room: RoomState }) {
         </div>
       )}
       {!locked ? (
-        <AnswerForm unit={q.unit} year={q.year} onSubmit={submit} />
+        <AnswerForm unit={q.unit} year={q.year} onSubmit={submit} onDraft={(v) => actions.draft(v)} />
       ) : (
         <div className="box locked-card pop-in">
           <div className="locked-head">

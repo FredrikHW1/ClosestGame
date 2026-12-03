@@ -20,7 +20,7 @@ import type { Question } from '../game/questions';
 import { AnswerForm } from '../components/AnswerForm';
 import { Countdown } from '../components/Countdown';
 import { Logo, MuteButton } from '../components/TopBar';
-import { categoryLabel } from '../lib/hooks';
+import { CatChip } from '../components/CatChip';
 import { formatNumber, withUnit } from '../lib/format';
 import { copyText } from '../lib/share';
 import { sfx } from '../lib/sound';
@@ -77,26 +77,28 @@ function Progress({ n, guesses, questions }: { n: number; guesses: (number | nul
 function Ask({ q, shownAt, onAnswer }: { q: Question; shownAt: number; onAnswer: (v: number | null) => void }) {
   const endsAt = shownAt + QUESTION_MS + (serverNow() - Date.now());
   const answered = useRef(false);
+  const draft = useRef<number | null>(null);
   const answer = (v: number | null) => {
     if (answered.current) return;
     answered.current = true;
     onAnswer(v);
   };
   useEffect(() => {
-    const t = setTimeout(() => answer(null), Math.max(0, shownAt + QUESTION_MS - Date.now()));
+    const t = setTimeout(() => answer(draft.current), Math.max(0, shownAt + QUESTION_MS - Date.now()));
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownAt]);
   return (
     <div className="question">
       <div className="q-meta">
-        <span className="cat-chip">{categoryLabel(q.category)}</span>
+        <CatChip id={q.category} />
       </div>
       <h1 className="q-text">{q.text}</h1>
       <Countdown endsAt={endsAt} totalSeconds={DAILY_SECONDS} locked={false} />
       <AnswerForm
         unit={q.unit}
         year={!!q.year}
+        onDraft={(v) => (draft.current = v)}
         onSubmit={(v) => {
           sfx.lock();
           answer(v);
@@ -142,7 +144,7 @@ function Reveal({ q, guess, last, onNext }: { q: Question; guess: number | null;
       </div>
       <p className="dr-guess">
         {guess === null ? (
-          <span className="muted">Time ran out before you locked in.</span>
+          <span className="muted">Time ran out with nothing typed.</span>
         ) : (
           <>
             You said <b>{withUnit(guess, q.unit, q.year)}</b>

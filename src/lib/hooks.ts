@@ -39,8 +39,8 @@ export function useCountUp(from: number, to: number, ms = 900, delay = 0) {
   return v;
 }
 
-export function categoryLabel(id: string) {
-  return CATEGORIES.find((c) => c.id === id)?.label ?? id;
+export function categoryLabel(id: string, customLabel?: string) {
+  return CATEGORIES.find((c) => c.id === id)?.label ?? customLabel ?? id;
 }
 
 /** stable pseudo-random number in [0,1) from a string */

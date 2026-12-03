@@ -25,8 +25,10 @@ import {
   STANDINGS_MS,
 } from './constants';
 import { QUESTIONS, type Question } from './questions';
+import { cleanDrawing } from '../pixel/drawing';
+import { customQuestions, sanitizeCategory, type CustomCategory } from '../lib/custom';
 import { judgeRound, wildness } from './rules';
-import type { AvatarSpec, Award, HostMsg, Phase, PublicPlayer, Result, RevealView, RoomState, Settings } from './types';
+import type { AvatarSpec, Award, CatalogEntry, HostMsg, Phase, PublicPlayer, Result, RevealView, RoomState, Settings } from './types';
 
 export interface EngineHooks {
   /** deliver a message to one connection */
@@ -60,6 +62,8 @@ interface Player {
   joinOrder: number;
   guess: number | null;
   guessAt: number;
+  /** typed but not locked in: used if time runs out */
+  draft: number | null;
   late: boolean;
   stats: Stats;
   /** bullseyes toward the next bonus heart */
@@ -89,7 +93,10 @@ export function sanitizeAvatar(raw: unknown): AvatarSpec {
     const n = Math.floor(Number(v));
     return Number.isFinite(n) && n >= 0 && n < max ? n : 0;
   };
-  return { kind: int(a.kind, AVATAR_KIND_COUNT), color: int(a.color, AVATAR_COLORS.length), hat: int(a.hat, AVATAR_HAT_COUNT) };
+  const spec: AvatarSpec = { kind: int(a.kind, AVATAR_KIND_COUNT), color: int(a.color, AVATAR_COLORS.length), hat: int(a.hat, AVATAR_HAT_COUNT) };
+  const px = cleanDrawing(a.px);
+  if (px) spec.px = px;
+  return spec;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -118,6 +125,10 @@ export class Engine {
   };
 
   private deck: Question[] = [];
+  /** the host's own categories (made on the start screen) */
+  private customCats: CustomCategory[] = [];
+  private customQs: Question[] = [];
+  private catalogCache: CatalogEntry[] | null = null;
   private current: Question | null = null;
   private reveal: RevealView | null = null;
   private awards: Award[] | null = null;
@@ -258,6 +269,7 @@ export class Engine {
       joinOrder: this.joinCounter++,
       guess: null,
       guessAt: 0,
+      draft: null,
       late,
       stats: emptyStats(),
       charge: 0,
@@ -309,6 +321,35 @@ export class Engine {
 
   /* -------------------------------------------------------- host tools */
 
+  /** load or refresh the host's own categories. New ones are switched on. */
+  setCustom(raw: CustomCategory[]) {
+    const known = new Set(this.customCats.map((c) => c.id));
+    this.customCats = raw.map(sanitizeCategory).filter((c): c is CustomCategory => !!c && c.questions.length > 0);
+    this.customQs = customQuestions(this.customCats);
+    this.catalogCache = null;
+    const ids = new Set(this.catalog.map((c) => c.id));
+    if (!this.inGame) {
+      const fresh = this.customCats.filter((c) => !known.has(c.id)).map((c) => c.id);
+      let cats = this.settings.categories.filter((id) => ids.has(id));
+      cats = [...cats, ...fresh.filter((id) => !cats.includes(id))];
+      this.settings.categories = cats.length ? cats : CATEGORIES.map((c) => c.id);
+      this.deck = [];
+    }
+    this.broadcast(true);
+  }
+
+  get catalog(): CatalogEntry[] {
+    if (!this.catalogCache) {
+      const counts = new Map<string, number>();
+      for (const q of QUESTIONS) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
+      this.catalogCache = [
+        ...CATEGORIES.map((c) => ({ id: c.id as string, label: c.label as string, count: counts.get(c.id) ?? 0, custom: false })),
+        ...this.customCats.map((c) => ({ id: c.id, label: c.name, count: c.questions.length, custom: true })),
+      ];
+    }
+    return this.catalogCache;
+  }
+
   updateSettings(patch: Partial<Settings>) {
     if (!patch || typeof patch !== 'object') return;
     if (typeof patch.locked === 'boolean') this.settings.locked = patch.locked;
@@ -319,7 +360,7 @@ export class Engine {
       if (CUT_OPTIONS.includes(Number(patch.cut))) this.settings.cut = Number(patch.cut);
       if (SECONDS_OPTIONS.includes(Number(patch.seconds))) this.settings.seconds = Number(patch.seconds);
       if (Array.isArray(patch.categories)) {
-        const valid = CATEGORIES.map((c) => c.id as string).filter((id) => patch.categories!.includes(id));
+        const valid = this.catalog.map((c) => c.id).filter((id) => patch.categories!.includes(id));
         if (valid.length) this.settings.categories = valid;
       }
       if (this.phase === 'lobby') {
@@ -349,6 +390,7 @@ export class Engine {
         eliminatedRound: null,
         elimDistance: Infinity,
         guess: null,
+        draft: null,
         late: false,
         charge: 0,
         dropAt: null,
@@ -391,7 +433,8 @@ export class Engine {
 
   private drawQuestion(): Question {
     if (this.deck.length === 0) {
-      const pool = QUESTIONS.filter((q) => this.settings.categories.includes(q.category));
+      let pool = [...QUESTIONS, ...this.customQs].filter((q) => this.settings.categories.includes(q.category));
+      if (pool.length === 0) pool = QUESTIONS.slice();
       let fresh = pool.filter((q) => !this.used.has(q.id));
       if (fresh.length < 5) {
         for (const q of pool) this.used.delete(q.id);
@@ -415,6 +458,7 @@ export class Engine {
     for (const p of this.players.values()) {
       p.guess = null;
       p.guessAt = 0;
+      p.draft = null;
       p.prevHearts = p.hearts;
     }
     this.setPhase('intro', INTRO_MS);
@@ -442,6 +486,14 @@ export class Engine {
     return { ok: true };
   }
 
+  /** what a player has typed so far; becomes their guess if the timer runs out */
+  draft(playerId: string, raw: unknown) {
+    const p = this.players.get(playerId);
+    if (!p || this.phase !== 'question' || p.guess !== null) return;
+    const value = raw === null ? null : Number(raw);
+    p.draft = value !== null && Number.isFinite(value) && Math.abs(value) <= 1e24 ? value : null;
+  }
+
   /** end early once every connected survivor has answered (ghosts never hold up the game) */
   private checkAllIn() {
     if (this.phase !== 'question' || this.allInScheduled) return;
@@ -455,6 +507,14 @@ export class Engine {
   private endQuestion() {
     const q = this.current;
     if (!q) return;
+    // time ran out: whatever someone had typed counts as their guess
+    for (const p of this.players.values()) {
+      if (p.guess === null && p.draft !== null) {
+        p.guess = p.draft;
+        p.guessAt = this.settings.seconds * 1000;
+      }
+      p.draft = null;
+    }
     const guesses = new Map<string, number>();
     for (const p of this.players.values()) if (p.guess !== null) guesses.set(p.id, p.guess);
     const alive = this.alivePlayers;
@@ -620,7 +680,15 @@ export class Engine {
       yourGuess: viewer.guess,
       players,
       settings: this.settings,
-      question: q ? { text: showText ? q.text : '', unit: showText ? q.unit : '', category: q.category, year: !!q.year } : null,
+      question: q
+        ? {
+            text: showText ? q.text : '',
+            unit: showText ? q.unit : '',
+            category: q.category,
+            label: this.catalog.find((c) => c.id === q.category)?.label ?? 'Mystery',
+            year: !!q.year,
+          }
+        : null,
       reveal: this.phase === 'reveal' || this.phase === 'standings' ? this.reveal : null,
       awards: this.phase === 'podium' ? this.awards : null,
       aliveCount: this.alivePlayers.length,
@@ -628,6 +696,7 @@ export class Engine {
       phaseEndsAt: this.phaseEndsAt,
       serverNow: now,
       gameId: this.gameId,
+      catalog: this.catalog,
     };
   }
 
@@ -643,6 +712,7 @@ export class Engine {
       round: this.round,
       settings: this.settings,
       deck: this.deck.map((q) => q.id),
+      custom: this.customCats,
       current: this.current?.id ?? null,
       reveal: this.reveal && { ...this.reveal, results: this.reveal.results.map((r) => ({ ...r, distance: Number.isFinite(r.distance) ? r.distance : null })) },
       awards: this.awards,
@@ -661,10 +731,12 @@ export class Engine {
     try {
       const d = JSON.parse(json);
       if (d.v !== 1) return null;
-      const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
       const e = new Engine(d.code, hooks);
+      e.customCats = Array.isArray(d.custom) ? d.custom : [];
+      e.customQs = customQuestions(e.customCats);
+      const byId = new Map([...QUESTIONS, ...e.customQs].map((q) => [q.id, q]));
       for (const p of d.players as Player[]) {
-        e.players.set(p.id, { ...p, conn: null, elimDistance: p.elimDistance ?? Infinity, charge: p.charge ?? 0, dropAt: null });
+        e.players.set(p.id, { ...p, conn: null, elimDistance: p.elimDistance ?? Infinity, charge: p.charge ?? 0, draft: p.draft ?? null, dropAt: null });
       }
       e.hostId = d.hostId;
       e.phase = d.phase;

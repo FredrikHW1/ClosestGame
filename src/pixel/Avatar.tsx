@@ -2,18 +2,21 @@ import { memo } from 'react';
 import { AVATAR_COLORS } from '../game/constants';
 import type { AvatarSpec } from '../game/types';
 import { AVATAR_SPRITES, FIXED_COLORS, gridToPaths, HAT_SPRITES, shade } from './sprites';
+import { decodeGrid, paintColor, topRow } from './drawing';
 
 const cache = new Map<string, { d: string; fill: string }[]>();
 
 function build(spec: AvatarSpec) {
-  const key = `${spec.kind}-${spec.color}-${spec.hat}`;
+  const key = `${spec.kind}-${spec.color}-${spec.hat}-${spec.px ?? ''}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const sprite = AVATAR_SPRITES[spec.kind] ?? AVATAR_SPRITES[0];
+  if (cache.size > 400) cache.clear();
+  const drawn = spec.px ? decodeGrid(spec.px) : null;
+  const sprite = drawn ? { grid: drawn, headTop: topRow(drawn) } : (AVATAR_SPRITES[spec.kind] ?? AVATAR_SPRITES[0]);
   const body = AVATAR_COLORS[spec.color] ?? AVATAR_COLORS[0];
   const dark = shade(body, -0.3);
   const light = shade(body, 0.5);
-  const colorOf = (k: string) => (k === 'b' ? body : k === 'd' ? dark : k === 'l' ? light : FIXED_COLORS[k] ?? null);
+  const colorOf = (k: string) => paintColor(k, body, dark, light);
   let paths = gridToPaths(sprite.grid, colorOf, 0, 4);
   const hat = HAT_SPRITES[spec.hat];
   if (hat && hat.grid.length) {
