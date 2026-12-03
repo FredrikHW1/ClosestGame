@@ -114,6 +114,7 @@ export class Engine {
     categories: CATEGORIES.map((c) => c.id),
     locked: false,
     bonus: true,
+    public: false,
   };
 
   private deck: Question[] = [];
@@ -311,6 +312,7 @@ export class Engine {
   updateSettings(patch: Partial<Settings>) {
     if (!patch || typeof patch !== 'object') return;
     if (typeof patch.locked === 'boolean') this.settings.locked = patch.locked;
+    if (typeof patch.public === 'boolean') this.settings.public = patch.public;
     if (!this.inGame) {
       if (typeof patch.bonus === 'boolean') this.settings.bonus = patch.bonus;
       if (HEART_OPTIONS.includes(Number(patch.hearts))) this.settings.hearts = Number(patch.hearts);
@@ -667,7 +669,7 @@ export class Engine {
       e.hostId = d.hostId;
       e.phase = d.phase;
       e.round = d.round;
-      e.settings = { ...d.settings, bonus: d.settings.bonus ?? true };
+      e.settings = { ...d.settings, bonus: d.settings.bonus ?? true, public: d.settings.public ?? false };
       e.deck = (d.deck as string[]).map((id) => byId.get(id)).filter(Boolean) as Question[];
       e.current = d.current ? byId.get(d.current) ?? null : null;
       e.reveal = d.reveal && { ...d.reveal, results: d.reveal.results.map((r: { distance: number | null }) => ({ ...r, distance: r.distance ?? Infinity })) };

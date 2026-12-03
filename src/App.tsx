@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { openDaily, useDailyOpen } from './lib/route';
 import type { RoomState } from './game/types';
 import { useStore } from './net';
 import { sfx, unlockAudio } from './lib/sound';
@@ -6,6 +7,7 @@ import { Home } from './screens/Home';
 import { Lobby } from './screens/Lobby';
 import { Game } from './screens/Game';
 import { Podium } from './screens/Podium';
+import { Daily } from './screens/Daily';
 
 /** sound cues that depend on state changes rather than a single component */
 function useStateSounds(room: RoomState | null) {
@@ -29,6 +31,7 @@ function useStateSounds(room: RoomState | null) {
 
 export function App() {
   const { room, connected, booting, notices, isHost } = useStore();
+  const daily = useDailyOpen();
   useStateSounds(room);
 
   useEffect(() => {
@@ -39,6 +42,7 @@ export function App() {
 
   let screen;
   if (booting && !room) screen = <div className="boot pixel">LOADING…</div>;
+  else if (!room && daily) screen = <Daily onExit={() => openDaily(false)} />;
   else if (!room) screen = <Home />;
   else if (room.phase === 'lobby') screen = <Lobby room={room} />;
   else if (room.phase === 'podium') screen = <Podium room={room} key={room.gameId} />;

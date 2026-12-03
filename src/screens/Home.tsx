@@ -7,6 +7,9 @@ import { sfx } from '../lib/sound';
 import { Icon } from '../pixel/Icon';
 import { Avatar } from '../pixel/Avatar';
 import { NetworkCheck } from '../components/NetworkCheck';
+import { DailyCard } from '../components/DailyCard';
+import { PublicLobbies } from '../components/PublicLobbies';
+import { openDaily } from '../lib/route';
 
 function codeFromUrl() {
   const m = location.hash.match(/^#([a-z]{4})$/i) ?? location.search.match(/[?&]room=([a-z]{4})/i);
@@ -51,8 +54,8 @@ export function Home() {
     else sfx.join();
   };
 
-  const join = async () => {
-    const c = code.trim().toUpperCase();
+  const join = async (picked?: string) => {
+    const c = (picked ?? code).trim().toUpperCase();
     if (c.length !== 4) {
       notify('Room codes are 4 letters.', 'error');
       return;
@@ -65,7 +68,7 @@ export function Home() {
   };
 
   return (
-    <div className="home">
+    <div className={'home' + (urlCode ? ' invited' : '')}>
       <div className="home-top">
         <MuteButton />
       </div>
@@ -80,7 +83,7 @@ export function Home() {
       </div>
 
       <div className="home-grid">
-        <section className="box panel">
+        <section className="box panel player-panel">
           <h2 className="panel-title pixel">YOUR PLAYER</h2>
           <AvatarEditor profile={profile} onChange={update} autoFocusName={!urlCode} />
         </section>
@@ -97,7 +100,7 @@ export function Home() {
                   </span>
                 ))}
               </div>
-              <button className="btn big" disabled={!!busy} onClick={join}>
+              <button className="btn big" disabled={!!busy} onClick={() => void join()}>
                 {busy === 'join' ? 'CONNECTING…' : 'JOIN GAME'}
               </button>
               <button
@@ -164,9 +167,14 @@ export function Home() {
             </li>
           </ol>
         </section>
+
+        <div className="home-side">
+          <DailyCard onOpen={() => openDaily(true)} />
+          <PublicLobbies busy={!!busy} onJoin={(c) => void join(c)} />
+        </div>
       </div>
       <footer className="foot small muted">
-        2 to 40 players · no accounts · no servers ·{' '}
+        2 to 40 players · no accounts · free ·{' '}
         <button className="linkish" onClick={() => setChecking(true)}>
           network check
         </button>

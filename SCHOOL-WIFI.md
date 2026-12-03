@@ -1,13 +1,13 @@
-# Making CLOSEST work on school Wi-Fi
+# Making CLOSEST work on school Wi-Fi (and switching on public rooms)
 
 **Why it breaks:** CLOSEST has no game server. Players' browsers talk straight to the host's browser. At home that's allowed, but most school networks block this kind of direct traffic. They only let normal websites through, on port 443.
 
 **The fix:** a *relay*. When a direct connection is blocked, the game travels through Cloudflare's relay over port 443, which looks like any secure website. You need two things from Cloudflare:
 
 1. **A TURN key.** This is your relay account.
-2. **A tiny Worker** (the file `relay/turn-worker.js`). It hands players short-lived relay passwords, so your real key never appears in the game.
+2. **A tiny Worker** (the file `relay/turn-worker.js`). It hands players short-lived relay passwords, so your real key never appears in the game. The same Worker also keeps the list of **public rooms** on the start screen (step 4b).
 
-**Cost:** Cloudflare's relay includes 1,000 GB free per month, and a game of CLOSEST uses only a few MB. Workers are free for up to 100,000 requests a day. The game only uses the relay when a direct connection is impossible.
+**Cost:** Cloudflare's relay includes 1,000 GB free per month, and a game of CLOSEST uses only a few MB. Workers are free for up to 100,000 requests a day, and the D1 database for public rooms has a free tier far bigger than CLOSEST needs. The game only uses the relay when a direct connection is impossible.
 
 > **Keep your TURN key ID and API token private.** You only paste them into Cloudflare, never into the game, GitHub or a chat. The Worker's web address is not secret.
 
@@ -41,6 +41,16 @@ In your Worker, open **Settings** → **Variables and Secrets** → **Add**. Add
 
 `ALLOWED_ORIGINS` stops other websites from using your relay. Click **Deploy** (or **Save and deploy**).
 
+## Step 4b: Switch on public rooms (optional)
+
+Public rooms need a small free database to hold the list.
+
+1. In the left menu, open **Storage & Databases** → **D1 SQL Database** → **Create**. Name it `closest` and create it. You don't need to add any tables; the Worker makes its own.
+2. Go back to your Worker → **Settings** → **Bindings** → **Add binding** → **D1 database**.
+3. Set **Variable name** to `DB` (exactly, in capitals) and pick the `closest` database. Click **Add binding** / **Deploy**.
+
+Skip this step and everything else still works; the start screen will say public rooms aren't switched on.
+
 ## Step 5: Test the Worker
 
 Copy the Worker's address from the top of its page. It looks like `https://closest-relay.YOURNAME.workers.dev`. Open it in a new tab:
@@ -64,6 +74,8 @@ Wait a minute for GitHub Pages to update.
 
 Open your game, then tap **network check** at the bottom of the start screen. **Relay (port 443)** should say **working**. That's it. Now it works at school too.
 
+If you did step 4b, the **Public rooms** box on the start screen says "No public rooms right now" instead of "not switched on". To test it, host a room and set **Room visibility** to **PUBLIC** in the settings. It should appear in the list on another device within a few seconds.
+
 ---
 
 ### Questions
@@ -74,5 +86,7 @@ Open your game, then tap **network check** at the bottom of the start screen. **
 
 **Can I try a relay without changing files?** Yes. Add `?turn=` and your Worker address to the game link, for example
 `https://fredrikhw1.github.io/ClosestGame/?turn=https://closest-relay.YOURNAME.workers.dev`
+
+**Can strangers join a public room?** Yes, that's the point of public rooms, so keep school games **Private** (the default) and share the code instead. A host can kick anyone, and **Lock** hides the room from the list.
 
 **Network check says "Matchmaking blocked".** That network also blocks the matchmaking service, so CLOSEST can't start there. This is rare; try a phone hotspot.

@@ -38,6 +38,8 @@ export interface Settings {
   locked: boolean;
   /** two bullseyes earn an extra heart */
   bonus: boolean;
+  /** listed in the public lobby list on the start screen */
+  public: boolean;
 }
 
 export interface QuestionView {

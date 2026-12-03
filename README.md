@@ -61,6 +61,14 @@ Fair-play rules: everyone tied for the worst spot loses a heart together. Someon
 
 ---
 
+## Daily 5 (single player)
+
+Tap **PLAY TODAY'S 5** on the start screen, or open the game link with `#daily` at the end. Everyone in the world gets the same 5 questions each day (new ones at midnight UTC). Each guess scores up to 100 points, depending on how close it is. There's one try per day, and refreshing doesn't help. You get a streak, stats and a **Share** button that copies your result to paste for friends. Progress is saved in your browser, with no account needed.
+
+## Public rooms
+
+The host can set a room to **Public** in the lobby settings. It then shows up in **Public rooms** on everyone's start screen, where anyone can join with one tap (or watch if a game is running). Locked rooms are hidden. Rooms are **Private** by default. Public rooms need the free Cloudflare helper with a small database: see [SCHOOL-WIFI.md](SCHOOL-WIFI.md), step 4b.
+
 ## Good to know
 
 - **The host's tab runs the game.** Keep it open until the game ends. Switching to other tabs is fine, because the game clock runs in a background worker. If the host accidentally **refreshes**, the game is restored and players reconnect automatically. If the host **closes** the tab, the room ends.

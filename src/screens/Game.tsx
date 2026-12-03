@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import type { RoomState } from '../game/types';
 import { Countdown } from '../components/Countdown';
 import { NumberLine } from '../components/NumberLine';
@@ -6,7 +5,8 @@ import { PlayerList } from '../components/PlayerList';
 import { Standings } from '../components/Standings';
 import { TopBar } from '../components/TopBar';
 import { actions, notify } from '../net';
-import { formatNumber, parseGuess, withUnit } from '../lib/format';
+import { withUnit } from '../lib/format';
+import { AnswerForm } from '../components/AnswerForm';
 import { categoryLabel } from '../lib/hooks';
 import { cutCount } from '../game/constants';
 import { BullseyeMeter, Hearts } from '../components/Hearts';
@@ -33,46 +33,13 @@ function Intro({ room }: { room: RoomState }) {
 function Question({ room }: { room: RoomState }) {
   const q = room.question!;
   const me = room.players.find((p) => p.id === room.you);
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
   const locked = room.yourGuess !== null;
-  const parsed = parseGuess(text);
   const waitingOn = room.players.filter((p) => p.connected && !p.answered && p.alive);
   const ghost = !!me && !me.alive;
 
-  useEffect(() => {
-    if (!locked) inputRef.current?.focus();
-  }, [locked]);
-
-  /* phone number pads have no minus key and no letters, so offer buttons for both */
-  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
-  const toggleSign = () => {
-    const t = text.trim();
-    setText(t.startsWith('-') ? t.slice(1) : '-' + t);
-    inputRef.current?.focus();
-  };
-  const SUFFIXES = ['thousand', 'million', 'billion'];
-  const current = SUFFIXES.find((w) => new RegExp(`\\s${w}$`, 'i').test(text.trim()));
-  const setSuffix = (word: string) => {
-    const base = text.trim().replace(/\s*(thousand|million|billion|[kmbt]n?)$/i, '');
-    setText(current === word ? base : `${base || '1'} ${word}`);
-    inputRef.current?.focus();
-  };
-
-  const submit = async () => {
-    if (parsed === null || locked || sending) {
-      if (parsed === null && text.trim()) {
-        sfx.error();
-        inputRef.current?.classList.remove('nope');
-        void inputRef.current?.offsetWidth;
-        inputRef.current?.classList.add('nope');
-      }
-      return;
-    }
-    setSending(true);
-    const res = await actions.guess(parsed);
-    setSending(false);
+  const submit = async (value: number) => {
+    if (locked) return;
+    const res = await actions.guess(value);
     if (res.ok) sfx.lock();
     else notify(res.error, 'error');
   };
@@ -104,61 +71,7 @@ function Question({ room }: { room: RoomState }) {
         </div>
       )}
       {!locked ? (
-        <form
-          className="answer-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-        >
-          <div className="answer-input box">
-            <input
-              ref={inputRef}
-              className="answer-field"
-              inputMode="decimal"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={q.year ? 'e.g. 1850' : 'your guess'}
-              aria-label="Your guess"
-              value={text}
-              maxLength={40}
-              onChange={(e) => setText(e.target.value)}
-            />
-            {q.unit && <span className="answer-unit">{q.unit}</span>}
-          </div>
-          <button className="btn big lockin" disabled={parsed === null || sending}>
-            LOCK IN
-          </button>
-          <div className="num-tools" role="group" aria-label="Number helpers">
-            <button type="button" className="tool sign" onPointerDown={keepFocus} onClick={toggleSign} aria-label="Make negative or positive">
-              <span className="pixel">-/+</span>
-            </button>
-            {!q.year &&
-              SUFFIXES.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  className={'tool' + (current === w ? ' on' : '')}
-                  onPointerDown={keepFocus}
-                  onClick={() => setSuffix(w)}
-                  aria-pressed={current === w}
-                >
-                  {w}
-                </button>
-              ))}
-          </div>
-          <div className="parse-hint small">
-            {text.trim() === '' ? (
-              <span className="muted">Type a number. Use the buttons for minus or millions.</span>
-            ) : parsed === null ? (
-              <span className="bad">That doesn't look like a number</span>
-            ) : (
-              <span>
-                = <b>{formatNumber(parsed, q.year)}</b>
-              </span>
-            )}
-          </div>
-        </form>
+        <AnswerForm unit={q.unit} year={q.year} onSubmit={submit} />
       ) : (
         <div className="box locked-card pop-in">
           <div className="locked-head">

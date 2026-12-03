@@ -9,6 +9,7 @@ import { copyRoomLink, roomLink } from '../lib/share';
 import { sfx } from '../lib/sound';
 import { Avatar } from '../pixel/Avatar';
 import { Icon } from '../pixel/Icon';
+import { useBeaconStatus } from '../p2p/lobbies';
 
 function Seg<T extends number>({
   options,
@@ -51,6 +52,7 @@ export function Lobby({ room }: { room: RoomState }) {
   const [editing, setEditing] = useState(false);
   const [profile, setProfile] = useState<Profile>(loadProfile);
   const [starting, setStarting] = useState(false);
+  const listing = useBeaconStatus();
   const s = room.settings;
   const link = roomLink(room.code);
   const players = [...room.players].sort((a, b) => Number(b.id === room.you) - Number(a.id === room.you));
@@ -171,6 +173,40 @@ export function Lobby({ room }: { room: RoomState }) {
                 </button>
               )}
             </div>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name="user" px={2} className="ic-plain" /> {s.public ? 'Public room' : 'Private room'}
+              </span>
+              <div className="seg" role="radiogroup" aria-label="Room visibility">
+                {[false, true].map((v) => (
+                  <button
+                    key={String(v)}
+                    role="radio"
+                    aria-checked={s.public === v}
+                    className={s.public === v ? 'on' : ''}
+                    disabled={!isHost}
+                    onClick={() => (sfx.click(), actions.settings({ public: v }))}
+                  >
+                    {v ? 'PUBLIC' : 'PRIVATE'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className={'set-help small ' + (isHost && s.public && (listing === 'off' || listing === 'error') ? 'warn' : 'muted')}>
+              {!s.public
+                ? 'Only people with the code or link can join.'
+                : !isHost
+                  ? 'Listed on the start screen: anyone can find and join this room.'
+                  : listing === 'locked'
+                    ? 'Hidden from the public list while the room is locked.'
+                    : listing === 'listed'
+                      ? 'Listed on the start screen: anyone can find and join this room.'
+                      : listing === 'off'
+                        ? "Public rooms aren't switched on for this website yet (see SCHOOL-WIFI.md). Share the code instead."
+                        : listing === 'error'
+                          ? "Couldn't reach the public list. Trying again…"
+                          : 'Adding your room to the public list…'}
+            </p>
           </section>
         </div>
 

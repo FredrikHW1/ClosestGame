@@ -12,6 +12,7 @@ import { getToken, loadProfile, type Profile } from './lib/profile';
 import { sfx } from './lib/sound';
 import { startClock } from './p2p/clock';
 import { ClientNet, HostNet, SignalError } from './p2p/peers';
+import { LobbyBeacon } from './p2p/lobbies';
 
 export interface Notice {
   id: number;
@@ -130,8 +131,35 @@ function deliver(msg: HostMsg) {
   if (msg.t === 'state') {
     sampleClock(msg.s.serverNow);
     set({ room: msg.s });
+    if (engine) syncBeacon(msg.s);
   }
 }
+
+/* public rooms: keep this room on the start-screen list while it's public */
+let beacon: LobbyBeacon | null = null;
+function syncBeacon(room: RoomState) {
+  if (!beacon || beacon.code !== room.code) {
+    beacon?.stop();
+    beacon = new LobbyBeacon(room.code);
+  }
+  const host = room.players.find((p) => p.isHost);
+  const s = room.settings;
+  if (!s.public || !host) return beacon.sync(null, 'private');
+  if (s.locked) return beacon.sync(null, 'locked');
+  beacon.sync({
+    host: host.name,
+    avatar: host.avatar,
+    players: room.players.filter((p) => p.connected).length,
+    phase: room.phase === 'lobby' ? 'lobby' : room.phase === 'podium' ? 'podium' : 'game',
+    round: room.round,
+    hearts: s.hearts,
+    seconds: s.seconds,
+  });
+}
+window.addEventListener('pagehide', () => {
+  beacon?.stop(true);
+  beacon = null;
+});
 
 function saveSnapshot() {
   if (saveTimer || !engine || !hostNet) return;
@@ -187,7 +215,10 @@ function startHosting(e: Engine, net: HostNet) {
   hostNet = net;
   wireHost(net);
   stopClock?.();
-  stopClock = startClock(() => engine?.tick());
+  stopClock = startClock(() => {
+    engine?.tick();
+    beacon?.tick();
+  });
   set({ isHost: true, connected: true });
 }
 
@@ -205,6 +236,8 @@ function stopHosting(notifyPlayers: boolean) {
   setTimeout(() => net?.destroy(), 300);
   stopClock?.();
   stopClock = null;
+  beacon?.stop();
+  beacon = null;
   engine = null;
   hostNet = null;
   store(SNAP_KEY, null);
