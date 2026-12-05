@@ -24,7 +24,7 @@ import {
   SECONDS_OPTIONS,
   STANDINGS_MS,
 } from './constants';
-import { QUESTIONS, type Question } from './questions';
+import { ACTIVE_QUESTIONS, QUESTIONS, type Question } from './questions';
 import { cleanDrawing } from '../pixel/drawing';
 import { customQuestions, sanitizeCategory, type CustomCategory } from '../lib/custom';
 import { judgeRound, wildness } from './rules';
@@ -341,7 +341,7 @@ export class Engine {
   get catalog(): CatalogEntry[] {
     if (!this.catalogCache) {
       const counts = new Map<string, number>();
-      for (const q of QUESTIONS) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
+      for (const q of ACTIVE_QUESTIONS) counts.set(q.category, (counts.get(q.category) ?? 0) + 1);
       this.catalogCache = [
         ...CATEGORIES.map((c) => ({ id: c.id as string, label: c.label as string, count: counts.get(c.id) ?? 0, custom: false })),
         ...this.customCats.map((c) => ({ id: c.id, label: c.name, count: c.questions.length, custom: true })),
@@ -433,8 +433,8 @@ export class Engine {
 
   private drawQuestion(): Question {
     if (this.deck.length === 0) {
-      let pool = [...QUESTIONS, ...this.customQs].filter((q) => this.settings.categories.includes(q.category));
-      if (pool.length === 0) pool = QUESTIONS.slice();
+      let pool = [...ACTIVE_QUESTIONS, ...this.customQs].filter((q) => this.settings.categories.includes(q.category));
+      if (pool.length === 0) pool = ACTIVE_QUESTIONS.slice();
       let fresh = pool.filter((q) => !this.used.has(q.id));
       if (fresh.length < 5) {
         for (const q of pool) this.used.delete(q.id);

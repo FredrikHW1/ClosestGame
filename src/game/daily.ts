@@ -7,7 +7,7 @@
  * question bank has been used, then the deck is reshuffled.
  */
 import { BULLSEYE_TOLERANCE } from './constants';
-import { DAILY_BASE_COUNT, QUESTIONS, type Question } from './questions';
+import { DAILY_BASE_COUNT, DAILY_V2_COUNT, QUESTIONS, isRetired, type Question } from './questions';
 
 export const DAILY_COUNT = 5;
 export const DAILY_SECONDS = 20;
@@ -43,20 +43,33 @@ function rng(seed: number) {
 }
 
 /** sorted by text hash so the order doesn't depend on where questions sit in the file */
-const BASE = QUESTIONS.slice(0, DAILY_BASE_COUNT).sort((a, b) => hash(a.text) - hash(b.text) || a.text.localeCompare(b.text));
+const byHash = (a: Question, b: Question) => hash(a.text) - hash(b.text) || a.text.localeCompare(b.text);
+/** the original bank: Daily #1 up to DAILY_V2_START - 1 */
+const BASE = QUESTIONS.slice(0, DAILY_BASE_COUNT).sort(byHash);
+/**
+ * From this Daily # on, the deck is dealt from the v2 bank: the first DAILY_V2_COUNT questions
+ * minus the retired ones, so the new fun questions show up and the dry ones don't.
+ * Earlier dailies keep using BASE, so they never change.
+ */
+export const DAILY_V2_START = 5;
+const BASE_V2 = QUESTIONS.slice(0, DAILY_V2_COUNT).filter((q) => !isRetired(q)).sort(byHash);
 
-export function dailyQuestions(day: number): Question[] {
-  const perDeck = Math.floor(BASE.length / DAILY_COUNT);
-  const d = Math.max(0, day - 1);
-  const deck = Math.floor(d / perDeck);
-  const slot = d % perDeck;
-  const order = [...BASE];
-  const r = rng(hash(`closest-daily-${deck}`));
+function deal(bank: Question[], index: number, seed: string): Question[] {
+  const perDeck = Math.floor(bank.length / DAILY_COUNT);
+  const deck = Math.floor(index / perDeck);
+  const slot = index % perDeck;
+  const order = [...bank];
+  const r = rng(hash(`${seed}-${deck}`));
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
   return order.slice(slot * DAILY_COUNT, slot * DAILY_COUNT + DAILY_COUNT);
+}
+
+export function dailyQuestions(day: number): Question[] {
+  if (day < DAILY_V2_START) return deal(BASE, Math.max(0, day - 1), 'closest-daily');
+  return deal(BASE_V2, day - DAILY_V2_START, 'closest-daily-v2');
 }
 
 export interface Scored {

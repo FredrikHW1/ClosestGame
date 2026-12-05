@@ -23,6 +23,7 @@ CLOSEST is a pixel-art multiplayer number-guessing party game made by Fredrik (G
 - `SCHOOL-WIFI.md` is Fredrik's step-by-step Cloudflare setup guide. `README.md` is the player/feature overview.
 
 ## Build, test, deploy
+Node lives in `~/.local/node/bin` and `gh` in `~/.local/bin` on Fredrik's Mac (no Homebrew). React 19.2.8 and esbuild 0.28.2 are pinned exactly, so a clean rebuild reproduces the live `index.html` byte for byte.
 ```bash
 npm install                  # React 19, TypeScript, esbuild, ws (+ vite, unused for building)
 npm run build                # -> index.html (prod, minified). ALWAYS run before committing source changes
@@ -51,8 +52,8 @@ Deploy = build, commit and push to `main` (after Fredrik says yes). Pages update
   - `types.ts`: Settings, RoomState (includes `catalog` of categories), ClientMsg (`join`, `guess`, `draft`, `profile`, `leave`, `ping`), HostMsg.
   - `rules.ts`: `judgeRound`, the elimination rules.
   - `constants.ts`: limits, options, `CATEGORIES` (label, blurb, colour, pixel icon), `categoryInfo()`.
-  - `questions.ts`: rows of `[category, text, answer, unit, fact, {year?, scale?}]`.
-  - `daily.ts`: Daily 5, seeded by UTC day from Daily #1 = 2026-12-02, with scoring 0–100 per question and stats/streaks in localStorage.
+  - `questions.ts`: rows of `[category, text, answer, unit, fact, {year?, scale?}]`, plus `RETIRED_TEXTS`; multiplayer uses `ACTIVE_QUESTIONS`.
+  - `daily.ts`: Daily 5, seeded by UTC day from Daily #1 = 2026-12-02, with scoring 0–100 per question and stats/streaks in localStorage. Two banks: `BASE` before `DAILY_V2_START`, `BASE_V2` from it.
 - `lib/`: `custom.ts` (host-made categories in localStorage with share codes `CLOSEST-CAT:`), `profile.ts`, `format.ts` (`parseGuess` understands "3 million" etc.), `sound.ts` (WebAudio sfx), `share.ts`, `route.ts` (#daily), `hooks.ts`.
 - `pixel/`:
   - `sprites.ts`: 22 characters (16×16 palette-key grids), 19 hats (16×7, placed at `headTop-1`), ICONS, FIXED_COLORS; keys b/d/l = player colour.
@@ -69,7 +70,9 @@ Deploy = build, commit and push to `main` (after Fredrik says yes). Pages update
 - Eliminated players and people who join late are ghosts: they can guess, but it has no effect.
 
 ## Gotchas
-- **Daily 5 is frozen to the first 333 questions** (`DAILY_BASE_COUNT`). Only ever append new questions at the END of `questions.ts`, and never edit the text of existing ones, or past and current dailies change for everyone.
+- **Never edit, reorder or delete existing rows in `questions.ts`**, or past and current dailies change for everyone. Only ever append new questions at the END. Dailies before `DAILY_V2_START` (Daily #5, 2026-12-06) deal from the first 333 rows (`DAILY_BASE_COUNT`). From `DAILY_V2_START` on they deal from the first `DAILY_V2_COUNT` rows (466) minus retired ones. Questions appended after row 466 only reach multiplayer until a new daily cutover is added.
+- **Retiring a question** = adding its exact text to `RETIRED_TEXTS` at the bottom of `questions.ts` (it leaves multiplayer, the lobby counts, and v2 dailies). That also changes the v2 daily deck, so it needs a new cutover day (like `DAILY_V2_START`) set to a day that hasn't started yet at deploy time. In Dec 2026, 159 dry "you just have to know it" questions were retired and 93 fun ones added.
+- Fredrik prefers **fun, surprising, guessable questions** (things people can reason about or laugh at) over textbook dates and measurements.
 - Question facts must be accurate. Write them in your own words, and use stable facts (no follower counts, prices or "current" records that change).
 - Custom categories and drawings live in the host's or player's browser (localStorage), not on a server.
 - Avatars travel in every room state message. Keep `avatar.px` compact (validated, max 700 chars).

@@ -51,7 +51,7 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 | Hearts each  | 1, 2, 3, 5             | more hearts = longer game                                       |
 | Lose a heart | 1, 2, 3, 5, 25%, 50%   | % = share of the players still alive (good for big classes)     |
 | Seconds      | 10, 20, 30             | time per question                                               |
-| Categories   | 11 categories + your own | 373 built-in questions, plus any you make yourself              |
+| Categories   | 11 categories + your own | 300+ built-in questions, plus any you make yourself              |
 | Bonus heart  | on / off               | two bullseyes (within 1% of the answer) earn an extra heart     |
 | Lock         | on / off               | stops new players joining (dropped players can still get back in) |
 
@@ -120,7 +120,7 @@ Categories: `animals`, `space`, `body`, `earth`, `history`, `food`, `sport`, `te
 src/game/      the game itself (runs in the host's browser)
   engine.ts      rounds, timers, hearts, eliminations, awards, refresh snapshots
   rules.ts       who loses a heart each round
-  questions.ts   373 questions (or make your own in the game: MY CATEGORIES)
+  questions.ts   300+ questions in play (or make your own in the game: MY CATEGORIES)
 src/p2p/       networking without a server
   signal.ts      tiny client for the PeerJS matchmaking protocol
   peers.ts       WebRTC data channels (host ↔ each player)
