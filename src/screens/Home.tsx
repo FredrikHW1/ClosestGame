@@ -75,11 +75,18 @@ export function Home() {
   return (
     <div className={'home' + (urlCode ? ' invited' : '')}>
       <div className="home-top">
+        <nav className="home-nav" aria-label="Site">
+          <a href="/how-to-play/">How to play</a>
+          <a href="/fun-facts/">Fun facts</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
         <MuteButton />
       </div>
       <div className="hero">
         <Logo />
-        <p className="tagline">Guess the number. Get the closest. Win the room.</p>
+        <h1 className="tagline">Guess the number. Get the closest. Win the room.</h1>
         <div className="hero-parade" aria-hidden>
           {DEMO.map((a, i) => (
             <Avatar key={i} spec={a} size={34} className="parade" />

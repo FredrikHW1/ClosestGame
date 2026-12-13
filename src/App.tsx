@@ -40,13 +40,20 @@ export function App() {
     window.addEventListener('keydown', unlock, { once: true });
   }, []);
 
+  const name =
+    booting && !room ? 'boot' : !room && daily ? 'daily' : !room ? 'home' : room.phase === 'lobby' || room.phase === 'podium' ? room.phase : 'game';
   let screen;
-  if (booting && !room) screen = <div className="boot pixel">LOADING…</div>;
-  else if (!room && daily) screen = <Daily onExit={() => openDaily(false)} />;
+  if (name === 'boot') screen = <div className="boot pixel">LOADING…</div>;
+  else if (name === 'daily') screen = <Daily onExit={() => openDaily(false)} />;
   else if (!room) screen = <Home />;
-  else if (room.phase === 'lobby') screen = <Lobby room={room} />;
-  else if (room.phase === 'podium') screen = <Podium room={room} key={room.gameId} />;
+  else if (name === 'lobby') screen = <Lobby room={room} />;
+  else if (name === 'podium') screen = <Podium room={room} key={room.gameId} />;
   else screen = <Game room={room} />;
+
+  // the readable info section in app.html shows only under the start screen
+  useEffect(() => {
+    document.body.dataset.screen = name;
+  }, [name]);
 
   return (
     <>

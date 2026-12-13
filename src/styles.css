@@ -272,7 +272,32 @@ svg.icon {
 }
 .home-top {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.home-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.home-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.home-nav a:hover {
+  color: var(--lime);
+}
+@media (max-width: 640px) {
+  .home-top {
+    margin-bottom: 14px;
+  }
+  .home-nav {
+    gap: 4px 10px;
+    font-size: 12px;
+  }
 }
 .hero {
   text-align: center;
@@ -373,6 +398,72 @@ svg.icon {
 .foot {
   text-align: center;
   margin-top: 22px;
+}
+
+/* readable info under the start screen (static HTML in app.html) */
+.site-info {
+  max-width: 1080px;
+  margin: 8px auto 0;
+  padding: 26px 20px 40px;
+  border-top: 4px dashed var(--panel-2);
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.6;
+}
+body[data-screen]:not([data-screen='home']):not([data-screen='boot']) .site-info {
+  display: none;
+}
+.site-info h2 {
+  font-size: 26px;
+  color: var(--lime);
+  text-shadow: 2px 2px 0 var(--lime-3);
+  margin: 0 0 14px;
+}
+.site-info p {
+  max-width: 760px;
+  margin: 0 0 16px;
+}
+.info-lead {
+  font-size: 18px;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px 0 22px;
+}
+.info-card {
+  padding: 16px 18px 6px;
+}
+.info-card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.info-card p {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.info-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 22px;
+  font-weight: 600;
+}
+.info-links a {
+  color: var(--lime);
+  text-underline-offset: 3px;
+}
+@media (max-width: 980px) {
+  .info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .boot {
   min-height: 100vh;

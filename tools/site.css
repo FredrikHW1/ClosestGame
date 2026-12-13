@@ -1,0 +1,345 @@
+/* CLOSEST info pages (how-to-play, fun-facts, about, privacy).
+   Same palette and pixel font as the game (src/styles.css), tuned for reading. */
+
+@font-face {
+  font-family: 'Closest Pixel';
+  src: url('/fonts/closest-pixel.woff') format('woff');
+  font-display: swap;
+}
+
+:root {
+  --bg: #161719;
+  --panel: #222427;
+  --panel-2: #2b2e32;
+  --panel-3: #383c41;
+  --line: #08090a;
+  --ink: #f2f5ea;
+  --ink-2: #c9cfc2;
+  --muted: #8a9187;
+  --lime: #b6ff3b;
+  --lime-3: #4a8209;
+  --pink: #ff5fa2;
+  --px: 4px;
+  --font-px: 'Closest Pixel', ui-monospace, monospace;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --border: 0 calc(-1 * var(--px)) 0 0 var(--line), 0 var(--px) 0 0 var(--line), calc(-1 * var(--px)) 0 0 0 var(--line),
+    var(--px) 0 0 0 var(--line);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='2' height='2' fill='%23222428'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.pixel {
+  font-family: var(--font-px);
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: none;
+}
+.muted {
+  color: var(--muted);
+}
+a {
+  color: var(--lime);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: #d4ff85;
+}
+:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--lime);
+  color: #111;
+}
+svg.icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------------------ header */
+
+.site-head {
+  max-width: 788px;
+  margin: 0 auto;
+  padding: 20px 20px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.site-logo {
+  font-size: 34px;
+  color: var(--lime);
+  text-decoration: none;
+  text-shadow: 3px 3px 0 var(--lime-3);
+}
+.site-logo span {
+  color: var(--pink);
+  text-shadow: 3px 3px 0 #8a1f4f;
+}
+.site-logo:hover {
+  color: var(--lime);
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.site-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: var(--lime);
+}
+
+/* -------------------------------------------------------------- page */
+
+.page {
+  max-width: 780px;
+  margin: 18px auto 0;
+  padding: 30px 36px 36px;
+  background: var(--panel);
+  box-shadow: var(--border), inset 0 var(--px) 0 0 rgba(255, 255, 255, 0.045), inset 0 calc(-1 * var(--px)) 0 0 rgba(0, 0, 0, 0.28);
+}
+h1,
+h2 {
+  font-family: var(--font-px);
+  font-weight: normal;
+  line-height: 1.15;
+  color: var(--lime);
+  -webkit-font-smoothing: none;
+}
+h1 {
+  font-size: 40px;
+  margin: 0 0 18px;
+  text-shadow: 3px 3px 0 var(--lime-3);
+}
+h2 {
+  font-size: 26px;
+  margin: 40px 0 12px;
+  text-shadow: 2px 2px 0 var(--lime-3);
+}
+h3 {
+  font-size: 18px;
+  margin: 24px 0 6px;
+  color: var(--ink);
+}
+p,
+ul,
+ol,
+table {
+  margin: 0 0 14px;
+}
+ul,
+ol {
+  padding-left: 24px;
+}
+li {
+  margin: 0 0 6px;
+}
+.lead {
+  font-size: 19px;
+  color: var(--ink-2);
+}
+strong {
+  color: var(--ink);
+}
+code {
+  font-family: var(--font-px);
+  font-size: 15px;
+  color: var(--lime);
+  background: var(--panel-2);
+  padding: 2px 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px 10px;
+  border-bottom: 2px solid var(--line);
+}
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* categories (how to play) */
+.cat-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cat-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--panel-2);
+  border-left: 4px solid var(--c);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.cat-list strong {
+  color: var(--c);
+}
+
+/* fun facts */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 6px;
+}
+.jump a {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--c);
+  border: 2px solid var(--c);
+  padding: 3px 10px;
+}
+.jump a:hover {
+  background: var(--panel-2);
+}
+.fact-cat h2 {
+  color: var(--c);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  scroll-margin-top: 16px;
+}
+.fact {
+  background: var(--panel-2);
+  border-left: 4px solid var(--c);
+  padding: 14px 18px 4px;
+  margin: 0 0 12px;
+}
+.fact h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.fact .answer {
+  font-size: 24px;
+  color: var(--c);
+  margin: 0 0 8px;
+}
+.fact p {
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+/* call to action */
+.play-cta {
+  margin: 40px 0 0;
+  text-align: center;
+}
+.btn {
+  display: inline-block;
+  font-size: 22px;
+  padding: 14px 26px 12px;
+  color: #0f1408;
+  background: var(--lime);
+  text-decoration: none;
+  box-shadow: var(--border), inset 0 -6px 0 0 var(--lime-3), inset 0 4px 0 0 rgba(255, 255, 255, 0.5);
+}
+.btn:hover {
+  color: #0f1408;
+  filter: brightness(1.06);
+}
+
+/* ------------------------------------------------------------ footer */
+
+.site-foot {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 20px 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.site-foot nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.site-foot a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.site-foot a:hover {
+  color: var(--lime);
+}
+
+/* ------------------------------------------------------------ mobile */
+
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+  .site-head {
+    justify-content: center;
+    text-align: center;
+  }
+  .site-nav {
+    justify-content: center;
+  }
+  .page {
+    margin: 10px 4px 0;
+    padding: 22px 18px 26px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .cat-list {
+    grid-template-columns: 1fr;
+  }
+  td:first-child {
+    white-space: normal;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    white-space: nowrap;
+  }
+}

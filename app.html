@@ -4,8 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#161719" />
-    <meta name="description" content="CLOSEST: a pixel-art party game. Guess the number, get the closest, win the room." />
+    <meta name="description" content="CLOSEST is a free pixel-art party game for 2 to 40 players. Everyone guesses a number, the worst guesses lose a heart, and the last one standing wins. No accounts, works on phones and school networks." />
     <title>CLOSEST · the closest guess wins</title>
+    <link rel="canonical" href="https://cubeshooters.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CLOSEST" />
+    <meta property="og:title" content="CLOSEST · the closest guess wins" />
+    <meta property="og:description" content="A free pixel-art party game for 2 to 40 players. Everyone guesses a number, the worst guesses lose a heart, and the last one standing wins." />
+    <meta property="og:url" content="https://cubeshooters.com/" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 shape-rendering=%27crispEdges%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%23161719%27/%3E%3Cpath fill=%27%23ff4d5e%27 d=%27M2 3h4v1h1v1h2V4h1V3h4v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4v-1H3V9H2V8H1V4h1z%27/%3E%3C/svg%3E" />
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2322399353298213" crossorigin="anonymous"></script>
@@ -14,5 +20,43 @@
     <div id="root"></div>
     <noscript>CLOSEST needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Readable info under the start screen (hidden by styles.css once a game screen is open) -->
+    <section class="site-info" aria-labelledby="site-info-title">
+      <h2 id="site-info-title" class="pixel">WHAT IS CLOSEST?</h2>
+      <p class="info-lead">
+        CLOSEST is a free party game where nobody needs to know the answer. Everyone gets the same strange question, like how far a flea
+        can jump or how many hours a day a cat sleeps, and everyone guesses a number. The guesses furthest from the truth lose a heart.
+        Run out of hearts and you become a ghost. The last player standing wins.
+      </p>
+      <div class="info-grid">
+        <div class="box info-card">
+          <h3>Play together</h3>
+          <p>One player hosts a room and gets a four-letter code. Everyone else joins from their own phone, tablet or computer. 2 to 40 players, no accounts, nothing to install.</p>
+        </div>
+        <div class="box info-card">
+          <h3>Made for classrooms</h3>
+          <p>Put the host's screen on the projector and let the whole class guess at once. The game works on school networks, and teachers can write their own questions.</p>
+        </div>
+        <div class="box info-card">
+          <h3>Daily 5</h3>
+          <p>Five new questions every day, the same for everyone in the world. Score up to 100 points per guess, keep your streak going and share your result.</p>
+        </div>
+        <div class="box info-card">
+          <h3>Make it yours</h3>
+          <p>Pick a pixel character and a hat, or draw your own in the pixel editor. Write your own question categories and share them with a code.</p>
+        </div>
+      </div>
+      <p>
+        There are over 300 questions in 11 categories, from Weird Creatures and Space Is Huge to Snack Attack and Gross Out. Every answer
+        comes with a short fact, so you learn something even when your guess is way off.
+      </p>
+      <nav class="info-links" aria-label="Site">
+        <a href="/how-to-play/">How to play</a>
+        <a href="/fun-facts/">Fun facts</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+      </nav>
+    </section>
   </body>
 </html>
