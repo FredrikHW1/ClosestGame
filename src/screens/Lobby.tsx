@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { categoryInfo, CUT_OPTIONS, cutLabel, estimateRounds, HEART_OPTIONS, MAX_PLAYERS, MIN_PLAYERS, SECONDS_OPTIONS } from '../game/constants';
+import {
+  breakSeconds,
+  categoryInfo,
+  CUT_COUNT_RANGE,
+  CUT_PERCENT_RANGE,
+  estimateRounds,
+  HEART_RANGE,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  SECONDS_RANGE,
+  SPEEDS,
+} from '../game/constants';
 import type { RoomState } from '../game/types';
 import { AvatarEditor } from '../components/AvatarEditor';
+import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { actions, notify } from '../net';
 import { loadProfile, saveProfile, type Profile } from '../lib/profile';
@@ -13,23 +25,21 @@ import { useBeaconStatus } from '../p2p/lobbies';
 import { CategoryEditor } from '../components/CategoryEditor';
 import type { IconName } from '../pixel/sprites';
 
-function Seg<T extends number>({
+function Seg<T extends string>({
+  name,
   options,
   value,
   onPick,
   disabled,
-  suffix,
-  label,
 }: {
-  options: T[];
-  value: T;
+  name: string;
+  options: readonly T[];
+  value: T | undefined;
   onPick: (v: T) => void;
   disabled: boolean;
-  suffix?: string;
-  label?: (v: T) => string;
 }) {
   return (
-    <div className="seg" role="radiogroup">
+    <div className="seg" role="radiogroup" aria-label={name}>
       {options.map((o) => (
         <button
           key={o}
@@ -39,8 +49,7 @@ function Seg<T extends number>({
           disabled={disabled}
           onClick={() => (sfx.click(), onPick(o))}
         >
-          {label ? label(o) : o}
-          {suffix}
+          {o.toUpperCase()}
         </button>
       ))}
     </div>
@@ -68,6 +77,13 @@ export function Lobby({ room }: { room: RoomState }) {
   useEffect(() => {
     catsRef.current = s.categories;
   }, [s.categories]);
+  // switching between "2 players" and "25%" brings back the last number used for each
+  const lastCut = useRef({ players: 1, percent: 25 });
+  if (s.cut < 0) lastCut.current.percent = -s.cut;
+  else lastCut.current.players = s.cut;
+  const rounds = estimateRounds(room.players.length, s.hearts, s.cut);
+  const cutMode = s.cut < 0 ? 'percent' : 'players';
+
   const toggleCat = (id: string) => {
     const cur = catsRef.current;
     const next = cur.includes(id) ? cur.filter((c) => c !== id) : [...cur, id];
@@ -125,13 +141,39 @@ export function Lobby({ room }: { room: RoomState }) {
               <span className="set-label">
                 <Icon name="heart" px={2} /> Hearts each
               </span>
-              <Seg options={HEART_OPTIONS} value={s.hearts} disabled={!isHost} onPick={(v) => actions.settings({ hearts: v })} />
+              <Stepper label="Hearts each" value={s.hearts} {...HEART_RANGE} disabled={!isHost} onChange={(v) => actions.settings({ hearts: v })} />
             </div>
             <div className="set-row">
               <span className="set-label">
                 <Icon name="heartBroken" px={2} /> Lose a heart
               </span>
-              <Seg options={CUT_OPTIONS} value={s.cut} disabled={!isHost} label={cutLabel} onPick={(v) => actions.settings({ cut: v })} />
+              <div className="cut-pick">
+                <div className="seg" role="radiogroup" aria-label="Count players or percent">
+                  {(['players', 'percent'] as const).map((m) => (
+                    <button
+                      key={m}
+                      role="radio"
+                      aria-checked={cutMode === m}
+                      aria-label={m}
+                      title={m === 'players' ? 'A fixed number of players' : 'A share of the players still in'}
+                      className={cutMode === m ? 'on' : ''}
+                      disabled={!isHost}
+                      onClick={() => cutMode !== m && (sfx.click(), actions.settings({ cut: m === 'players' ? lastCut.current.players : -lastCut.current.percent }))}
+                    >
+                      {m === 'players' ? <Icon name="user" px={2} /> : '%'}
+                    </button>
+                  ))}
+                </div>
+                <Stepper
+                  key={cutMode}
+                  label="Players losing a heart"
+                  value={Math.abs(s.cut)}
+                  {...(s.cut < 0 ? CUT_PERCENT_RANGE : CUT_COUNT_RANGE)}
+                  unit={s.cut < 0 ? '%' : undefined}
+                  disabled={!isHost}
+                  onChange={(v) => actions.settings({ cut: cutMode === 'percent' ? -v : v })}
+                />
+              </div>
             </div>
             <div className="set-row">
               <span className="set-label">
@@ -156,12 +198,27 @@ export function Lobby({ room }: { room: RoomState }) {
               Each round the {s.cut < 0 ? `worst ${-s.cut}% of guesses` : s.cut === 1 ? 'worst guess' : `${s.cut} worst guesses`} lose a heart.
               No answer also costs a heart. Last one standing wins.
               {s.bonus && ' Two bullseyes (within 1% of the answer) earn a bonus heart.'}
-              {room.players.length >= 2 && ` About ${estimateRounds(room.players.length, s.hearts, s.cut)} rounds with ${room.players.length} players.`}
+              {room.players.length >= 2 && ` About ${rounds} round${rounds === 1 ? '' : 's'} with ${room.players.length} players.`}
             </p>
             <div className="set-row">
-              <span className="set-label">Seconds</span>
-              <Seg options={SECONDS_OPTIONS} value={s.seconds} disabled={!isHost} onPick={(v) => actions.settings({ seconds: v })} suffix="s" />
+              <span className="set-label">
+                <Icon name="clock" px={2} className="ic-plain" /> Time to guess
+              </span>
+              <Stepper label="Seconds to guess" value={s.seconds} {...SECONDS_RANGE} unit="sec" disabled={!isHost} onChange={(v) => actions.settings({ seconds: v })} />
             </div>
+            <div className="set-row">
+              <span className="set-label">
+                <Icon name="bolt" px={2} className="ic-plain" /> Speed
+              </span>
+              <Seg name="Game speed" options={SPEEDS} value={s.speed} disabled={!isHost} onPick={(v) => actions.settings({ speed: v })} />
+            </div>
+            <p className="set-help small muted">
+              {s.speed && `Speed is the wait between questions: about ${breakSeconds(live, s.speed)} seconds.`}
+              {isHost &&
+                (matchMedia('(pointer: coarse)').matches
+                  ? ' Tap a number to type it, or hold the arrows next to it.'
+                  : ' Click any number, then use your arrow keys or type it.')}
+            </p>
             <div className="set-row cat-head">
               <span className="set-label">Categories</span>
               <span className="small muted">{inPlay} questions in play</span>

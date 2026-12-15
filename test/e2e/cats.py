@@ -45,7 +45,7 @@ with sync_playwright() as p:
     # live edit from lobby: add a question
     host.click('text=EDIT MY CATEGORIES'); host.fill('#ce-text','How many windows are in our classroom?'); host.fill('#ce-answer','6'); host.press('#ce-answer','Enter'); host.click('[aria-label="Close"]'); time.sleep(0.4)
     print('after live edit:', host.inner_text('.cat-head').replace('\n',' '))
-    host.click('[aria-label="Seconds"] >> text=10s') if host.locator('[aria-label="Seconds"]').count() else host.click('.set-row:has-text("Seconds") >> text=10')
+    host.fill('[aria-label="Seconds to guess"]','10'); time.sleep(0.4)
     host.click('text=START GAME'); host.wait_for_selector('.intro', timeout=8000); time.sleep(0.4)
     print('intro badge:', pl.inner_text('.intro .cat-badge').replace('\n',' | ')); pl.screenshot(path=S+'c04-intro.png')
     pl.wait_for_selector('.answer-field', timeout=8000); print('question:', pl.inner_text('.q-text'))

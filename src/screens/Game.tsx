@@ -8,7 +8,7 @@ import { actions, notify } from '../net';
 import { withUnit } from '../lib/format';
 import { AnswerForm } from '../components/AnswerForm';
 import { CatChip } from '../components/CatChip';
-import { cutCount } from '../game/constants';
+import { cutCount, INTRO_MS, speedFactor } from '../game/constants';
 import { BullseyeMeter, Hearts } from '../components/Hearts';
 import { sfx } from '../lib/sound';
 import { Avatar } from '../pixel/Avatar';
@@ -24,7 +24,7 @@ function Intro({ room }: { room: RoomState }) {
       </div>
       {room.question && <CatChip id={room.question.category} label={room.question.label} big blurb />}
       <div className="intro-bar" aria-hidden>
-        <i />
+        <i style={{ animationDuration: `${INTRO_MS * speedFactor(room.settings.speed) - 100}ms` }} />
       </div>
     </div>
   );
@@ -114,7 +114,7 @@ export function Game({ room }: { room: RoomState }) {
           {room.phase === 'reveal' && room.reveal && room.question && (
             <div className="reveal-wrap">
               <div className="q-small">{room.question.text}</div>
-              <NumberLine reveal={room.reveal} players={room.players} you={room.you} startedAt={room.phaseStartedAt} round={room.round} />
+              <NumberLine reveal={room.reveal} players={room.players} you={room.you} startedAt={room.phaseStartedAt} round={room.round} speed={room.settings.speed} />
             </div>
           )}
           {room.phase === 'standings' && (

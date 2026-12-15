@@ -48,9 +48,10 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 
 | Setting      | Options                | Notes                                                           |
 | ------------ | ---------------------- | --------------------------------------------------------------- |
-| Hearts each  | 1, 2, 3, 5             | more hearts = longer game                                       |
-| Lose a heart | 1, 2, 3, 5, 25%, 50%   | % = share of the players still alive (good for big classes)     |
-| Seconds      | 10, 20, 30             | time per question                                               |
+| Hearts each  | 1–9                    | more hearts = longer game                                       |
+| Lose a heart | 1–20 players or 5–90%  | % = share of the players still alive (good for big classes)     |
+| Seconds      | 5–120                  | time per question                                               |
+| Speed        | fast / normal / slow   | how long the screens between questions stay up                  |
 | Categories   | 11 categories + your own | 300+ built-in questions, plus any you make yourself              |
 | Bonus heart  | on / off               | two bullseyes (within 1% of the answer) earn an extra heart     |
 | Lock         | on / off               | stops new players joining (dropped players can still get back in) |

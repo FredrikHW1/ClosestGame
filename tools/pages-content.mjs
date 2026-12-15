@@ -39,7 +39,7 @@ export const howToPlay = (categoriesHtml) => `
 
 <h2>Who loses a heart?</h2>
 <ul>
-  <li>Each round, the worst guesses lose one heart. The host decides how many players that is: 1, 2, 3 or 5 players, or 25% or 50% of the players still in.</li>
+  <li>Each round, the worst guesses lose one heart. The host decides how many players that is: a fixed number (1 to 20) or a share of the players still in (5% to 90%).</li>
   <li><strong>Ties are fair.</strong> If you're tied with someone in the losing spot, you both lose a heart.</li>
   <li><strong>No answer costs a heart</strong>, every time.</li>
   <li><strong>Someone always survives.</strong> If every player would lose a heart in the same round, nobody does, and the round doesn't count.</li>
@@ -66,9 +66,10 @@ export const howToPlay = (categoriesHtml) => `
 <table>
   <thead><tr><th>Setting</th><th>Options</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td>Hearts each</td><td>1, 2, 3, 5</td><td>More hearts make a longer game.</td></tr>
-    <tr><td>Lose a heart</td><td>1, 2, 3, 5, 25%, 50%</td><td>How many of the worst guesses lose a heart each round. The percentages work well for big groups.</td></tr>
-    <tr><td>Seconds</td><td>10, 20, 30</td><td>Time to answer each question.</td></tr>
+    <tr><td>Hearts each</td><td>1 to 9</td><td>More hearts make a longer game.</td></tr>
+    <tr><td>Lose a heart</td><td>1 to 20 players, or 5% to 90%</td><td>How many of the worst guesses lose a heart each round. The percentages work well for big groups.</td></tr>
+    <tr><td>Seconds</td><td>5 to 120</td><td>Time to answer each question.</td></tr>
+    <tr><td>Speed</td><td>fast, normal, slow</td><td>How long the screens between questions stay up.</td></tr>
     <tr><td>Categories</td><td>any mix</td><td>Which kinds of questions to play, including your own.</td></tr>
     <tr><td>Bonus heart</td><td>on, off</td><td>Two bullseyes earn an extra heart.</td></tr>
     <tr><td>Lock</td><td>on, off</td><td>Stops new players joining. Players who drop out can still get back in.</td></tr>

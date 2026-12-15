@@ -1,3 +1,4 @@
+import type { Speed } from './constants';
 export type Phase = 'lobby' | 'intro' | 'question' | 'reveal' | 'standings' | 'podium';
 
 export interface AvatarSpec {
@@ -36,6 +37,8 @@ export interface Settings {
   /** players losing a heart per round; negative = percentage of survivors */
   cut: number;
   seconds: number;
+  /** pace of the screens between questions (missing when the host runs an older version) */
+  speed?: Speed;
   categories: string[];
   locked: boolean;
   /** two bullseyes earn an extra heart */

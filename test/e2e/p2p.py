@@ -18,7 +18,7 @@ with sync_playwright() as p:
         for _ in range(i+2): pg.click('[aria-label="Next"]')
         t=time.time(); pg.click('text=JOIN GAME'); pg.wait_for_selector('.lobby', timeout=25000); print(f'{n} joined via WebRTC in {time.time()-t:.1f}s')
         ps.append(pg)
-    host.click('.seg button:has-text("2")'); time.sleep(0.2)   # hearts 2 (first seg) -- clicks first "2"
+    host.fill('[aria-label="Hearts each"]','2'); time.sleep(0.4)   # hearts 2
     time.sleep(0.8); host.screenshot(path=S+'p02-lobby-host.png'); ps[0].screenshot(path=S+'p03-lobby-player.png')
     host.click('text=START GAME'); host.wait_for_selector('.intro', timeout=8000); time.sleep(0.5); host.screenshot(path=S+'p04-intro.png')
     allp=[host]+ps

@@ -763,6 +763,84 @@ body[data-screen]:not([data-screen='home']):not([data-screen='boot']) .site-info
 .seg button:not(.on):not(:disabled):hover {
   background: var(--panel-3);
 }
+.cut-pick {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stepper {
+  display: flex;
+  background: #121315;
+  padding: 3px;
+  gap: 3px;
+}
+.stepper button {
+  border: 0;
+  background: var(--panel-3);
+  color: var(--lime);
+  width: 32px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: hover) {
+  .stepper button:hover:not(:disabled) {
+    background: var(--lime);
+    color: #111;
+  }
+}
+.stepper button:active:not(:disabled) {
+  background: var(--lime);
+  color: #111;
+}
+.stepper button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.stepper-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 30px;
+  font-family: var(--font-px);
+  font-size: 16px;
+  color: var(--ink);
+  cursor: text;
+}
+.stepper-value input {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  outline: none;
+}
+.stepper-value span {
+  margin-left: 4px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.stepper-value input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+.stepper-value:focus-within {
+  color: var(--lime);
+  box-shadow: 0 0 0 2px var(--lime);
+}
+.stepper.off .stepper-value {
+  cursor: default;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

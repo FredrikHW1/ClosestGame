@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { revealTimeline } from '../game/constants';
+import { revealTimeline, type Speed } from '../game/constants';
 import type { PublicPlayer, RevealView } from '../game/types';
 import { compactNumber, formatNumber, withUnit } from '../lib/format';
 import { hashUnit, useServerNow } from '../lib/hooks';
@@ -14,6 +14,7 @@ interface Props {
   you: string;
   startedAt: number;
   round: number;
+  speed: Speed | undefined;
 }
 
 function niceStep(raw: number) {
@@ -27,7 +28,7 @@ function names(ids: string[], byId: Map<string, PublicPlayer>, max = 4) {
   return list.length > max ? `${list.slice(0, max).join(', ')} +${list.length - max} more` : list.join(', ');
 }
 
-export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
+export function NumberLine({ reveal, players, you, startedAt, round, speed }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   useLayoutEffect(() => {
@@ -43,7 +44,7 @@ export function NumberLine({ reveal, players, you, startedAt, round }: Props) {
   const crowd = plotted.length;
   const AV = crowd > 20 ? 26 : crowd > 10 ? 30 : 34;
   const MARGIN = width < 520 ? 30 : 64;
-  const tl = revealTimeline(crowd);
+  const tl = revealTimeline(crowd, speed);
   const [mountElapsed] = useState(() => serverNow() - startedAt);
   const now = useServerNow(80);
   const elapsed = now - startedAt;

@@ -24,7 +24,9 @@ export function Countdown({ endsAt, totalSeconds, locked }: Props) {
   }, [secs, locked]);
 
   const level = secs <= 5 ? 'hot' : secs <= 10 ? 'warm' : 'cool';
-  const segs = totalSeconds;
+  // long timers share blocks, so the bar never outgrows a phone screen
+  const segs = Math.min(totalSeconds, 30);
+  const lit = Math.ceil((secs / totalSeconds) * segs);
   return (
     <div className={`countdown ${level}`} role="timer" aria-label={`${secs} seconds left`}>
       <div className={'cd-num pixel' + (secs <= 5 && secs > 0 ? ' shake' : '')} key={secs}>
@@ -32,7 +34,7 @@ export function Countdown({ endsAt, totalSeconds, locked }: Props) {
       </div>
       <div className="cd-bar" aria-hidden>
         {Array.from({ length: segs }, (_, i) => (
-          <i key={i} className={i < secs ? 'on' : ''} />
+          <i key={i} className={i < lit ? 'on' : ''} />
         ))}
       </div>
     </div>

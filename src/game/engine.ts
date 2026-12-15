@@ -8,12 +8,13 @@ import {
   AVATAR_HAT_COUNT,
   AVATAR_KIND_COUNT,
   CATEGORIES,
-  CUT_OPTIONS,
   DEFAULT_CUT,
   DEFAULT_HEARTS,
   DEFAULT_SECONDS,
+  DEFAULT_SPEED,
   BULLSEYES_FOR_HEART,
-  HEART_OPTIONS,
+  HEART_RANGE,
+  inRange,
   MAX_HEARTS,
   INTRO_MS,
   LATE_GRACE_MS,
@@ -21,8 +22,11 @@ import {
   MIN_PLAYERS,
   NAME_MAX,
   revealTimeline,
-  SECONDS_OPTIONS,
+  SECONDS_RANGE,
+  SPEEDS,
+  speedFactor,
   STANDINGS_MS,
+  validCut,
 } from './constants';
 import { ACTIVE_QUESTIONS, QUESTIONS, type Question } from './questions';
 import { cleanDrawing } from '../pixel/drawing';
@@ -118,6 +122,7 @@ export class Engine {
     hearts: DEFAULT_HEARTS,
     cut: DEFAULT_CUT,
     seconds: DEFAULT_SECONDS,
+    speed: DEFAULT_SPEED,
     categories: CATEGORIES.map((c) => c.id),
     locked: false,
     bonus: true,
@@ -356,9 +361,10 @@ export class Engine {
     if (typeof patch.public === 'boolean') this.settings.public = patch.public;
     if (!this.inGame) {
       if (typeof patch.bonus === 'boolean') this.settings.bonus = patch.bonus;
-      if (HEART_OPTIONS.includes(Number(patch.hearts))) this.settings.hearts = Number(patch.hearts);
-      if (CUT_OPTIONS.includes(Number(patch.cut))) this.settings.cut = Number(patch.cut);
-      if (SECONDS_OPTIONS.includes(Number(patch.seconds))) this.settings.seconds = Number(patch.seconds);
+      if (inRange(Number(patch.hearts), HEART_RANGE)) this.settings.hearts = Number(patch.hearts);
+      if (validCut(Number(patch.cut))) this.settings.cut = Number(patch.cut);
+      if (inRange(Number(patch.seconds), SECONDS_RANGE)) this.settings.seconds = Number(patch.seconds);
+      if (patch.speed && SPEEDS.includes(patch.speed)) this.settings.speed = patch.speed;
       if (Array.isArray(patch.categories)) {
         const valid = this.catalog.map((c) => c.id).filter((id) => patch.categories!.includes(id));
         if (valid.length) this.settings.categories = valid;
@@ -461,8 +467,9 @@ export class Engine {
       p.draft = null;
       p.prevHearts = p.hearts;
     }
-    this.setPhase('intro', INTRO_MS);
-    this.schedule(INTRO_MS, 'question');
+    const ms = INTRO_MS * speedFactor(this.settings.speed);
+    this.setPhase('intro', ms);
+    this.schedule(ms, 'question');
   }
 
   private startQuestion() {
@@ -500,7 +507,7 @@ export class Engine {
     const live = this.alivePlayers.filter((p) => p.conn);
     if (live.length > 0 && live.every((p) => p.guess !== null)) {
       this.allInScheduled = true;
-      this.schedule(ALL_IN_DELAY_MS, 'endQuestion');
+      this.schedule(ALL_IN_DELAY_MS * speedFactor(this.settings.speed), 'endQuestion');
     }
   }
 
@@ -565,15 +572,16 @@ export class Engine {
 
     // ghost guesses are private, so they don't make the reveal longer for everyone
     const shown = results.filter((r) => r.value !== null && !r.ghost).length;
-    const { total } = revealTimeline(shown);
+    const { total } = revealTimeline(shown, this.settings.speed);
     this.setPhase('reveal', total);
     this.schedule(total, 'afterReveal');
   }
 
   private afterReveal() {
     if (this.alivePlayers.length <= 1) return this.finish();
-    this.setPhase('standings', STANDINGS_MS);
-    this.schedule(STANDINGS_MS, 'nextIntro');
+    const ms = STANDINGS_MS * speedFactor(this.settings.speed);
+    this.setPhase('standings', ms);
+    this.schedule(ms, 'nextIntro');
   }
 
   /** a player leaving mid-game can hand the win to the last survivor */
@@ -749,7 +757,7 @@ export class Engine {
       e.hostId = d.hostId;
       e.phase = d.phase;
       e.round = d.round;
-      e.settings = { ...d.settings, bonus: d.settings.bonus ?? true, public: d.settings.public ?? false };
+      e.settings = { ...d.settings, bonus: d.settings.bonus ?? true, speed: d.settings.speed ?? DEFAULT_SPEED, public: d.settings.public ?? false };
       e.deck = (d.deck as string[]).map((id) => byId.get(id)).filter(Boolean) as Question[];
       e.current = d.current ? byId.get(d.current) ?? null : null;
       e.reveal = d.reveal && { ...d.reveal, results: d.reveal.results.map((r: { distance: number | null }) => ({ ...r, distance: r.distance ?? Infinity })) };

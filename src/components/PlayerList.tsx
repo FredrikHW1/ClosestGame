@@ -28,7 +28,7 @@ export function PlayerList({ room }: { room: RoomState }) {
   const now = useServerNow(250, room.phase === 'reveal');
   const shown = room.reveal?.results.filter((r) => r.value !== null).length ?? 0;
   // during the reveal, hearts only break once the answer has landed
-  const settled = room.phase !== 'reveal' || now - room.phaseStartedAt > revealTimeline(shown).pointsAt;
+  const settled = room.phase !== 'reveal' || now - room.phaseStartedAt > revealTimeline(shown, room.settings.speed).pointsAt;
   const prevCharge = (p: PublicPlayer) => {
     const r = room.reveal?.results.find((x) => x.playerId === p.id);
     if (!r || r.ghost || !r.bullseye) return p.charge;

@@ -37,6 +37,7 @@ Local multiplayer test (no internet needed): run `npm run signal:test` (fake Pee
 Playwright end-to-end scripts are in `test/e2e/` (Python, `pip install playwright`, `playwright install chromium`; run from the repo root with the servers up):
 - `p2p.py`: 4 players, full game, refreshes, rematch, host close. **Run this after any change to engine, net or p2p.**
 - `daily.py`: Daily 5. `cats.py`: custom categories plus auto-submit on timeout. `draw.py`: pixel editor. `pub.py`: public rooms (needs worker:test).
+- `settings.py`: exact lobby settings (arrow keys, typing, hold) and how long each speed takes.
 - `ghosts.py`: dead players' guesses stay private, and new screens open at the top.
 - `test/bots.html` runs many WebRTC bot players for 40-player tests.
 
@@ -62,11 +63,11 @@ Deploy = build, commit and push to `main` (after Fredrik says yes). Pages update
   - `sprites.ts`: 22 characters (16×16 palette-key grids), 19 hats (16×7, placed at `headTop-1`), ICONS, FIXED_COLORS; keys b/d/l = player colour.
   - `drawing.ts`: hand-drawn characters, stored run-length-encoded in `avatar.px` and validated by `cleanDrawing` in the engine.
   - `Avatar.tsx`, `Icon.tsx`.
-- `screens/`: Home, Lobby, Game, Podium, Daily. `components/` includes AnswerForm, PixelEditor, CategoryEditor, PublicLobbies, DailyCard, CatChip, NumberLine, Standings, Hearts, PlayerList, TopBar (clickable logo reloads the page). Modals render through `createPortal` to `document.body`.
+- `screens/`: Home, Lobby, Game, Podium, Daily. `components/` includes AnswerForm, PixelEditor, CategoryEditor, PublicLobbies, DailyCard, CatChip, Stepper (exact numbers: arrow keys, typing, hold), NumberLine, Standings, Hearts, PlayerList, TopBar (clickable logo reloads the page). Modals render through `createPortal` to `document.body`.
 - `styles.css` holds the whole design system: dark charcoal, lime accents, pixel font `assets/closest-pixel.woff` (made by `tools/make-font.py`), responsive breakpoints at about 1260 / 980 / 760 / 640 px.
 
 ## Game rules (don't change without asking)
-- 2–40 players. The host sets hearts (1/2/3/5), the cut (1/2/3/5 players or 25%/50%; positive = count, negative = percent, capped at alive−1), seconds (10/20/30), categories, bonus heart on/off, lock, and public/private.
+- 2–40 players. The host sets hearts (1–9), the cut (1–20 players or 5–90%; positive = count, negative = percent, capped at alive−1), seconds (5–120), speed (fast/normal/slow = 0.5/0.75/1× the length of intro, reveal and standings; `speedFactor` in `constants.ts`), categories, bonus heart on/off, lock, and public/private.
 - Each round the worst guesses lose a heart. Everyone tied with the first losing spot also loses one. If everyone would lose, the round is void. Alive players who don't answer always lose a heart.
 - **Time runs out → whatever the player had typed counts** (clients send `draft` messages; the engine uses them in `endQuestion`).
 - Bonus heart: 2 bullseyes (within 1%; years use a 100-year scale) give +1 heart, up to a maximum of 9.
