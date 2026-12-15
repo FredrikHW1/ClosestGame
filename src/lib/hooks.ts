@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { serverNow } from '../net';
 import { CATEGORIES } from '../game/constants';
 
@@ -51,4 +51,11 @@ export function hashUnit(s: string) {
     h = Math.imul(h, 16777619);
   }
   return ((h >>> 0) % 10000) / 10000;
+}
+
+/** jumps to the top of the page whenever `key` changes (a new screen or step opened) */
+export function useScrollTop(key: string) {
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [key]);
 }

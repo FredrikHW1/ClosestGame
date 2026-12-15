@@ -96,7 +96,7 @@ export function Standings({ players, you, round, maxHearts, cut, reveal }: Props
 
       <p className="sv-foot muted">
         {me && !me.alive
-          ? "You're a ghost now. Keep guessing for fun: ghost guesses show up faded on the number line."
+          ? "You're a ghost now. Keep guessing for fun: only you can see your guesses."
           : `Next round: the ${nextCut === 1 ? 'worst guess loses' : `${nextCut} worst guesses lose`} a heart.${
               lastHeart > 0 ? ` ${lastHeart} player${lastHeart === 1 ? ' is' : 's are'} on their last heart!` : ''
             }`}

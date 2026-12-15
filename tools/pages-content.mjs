@@ -50,7 +50,7 @@ export const howToPlay = (categoriesHtml) => `
 <p>A guess within 1% of the answer is a <strong>bullseye</strong>. For year questions, that means guessing the exact year or one year off. Hit two bullseyes and you earn an extra heart, up to a maximum of 9. A small target next to your name shows how close you are to the next one. The host can switch bonus hearts off.</p>
 
 <h2>Ghosts</h2>
-<p>When you run out of hearts, you become a ghost. Ghosts can keep guessing for fun and still show up faded on the number line, but their guesses don't affect anyone else. People who join after the game has started play as ghosts until the next game.</p>
+<p>When you run out of hearts, you become a ghost. Ghosts can keep guessing for fun, but only they can see their own guesses, and those guesses don't affect anyone else. People who join after the game has started play as ghosts until the next game.</p>
 
 <h2>Winning</h2>
 <p>When only one player has hearts left, they win and get the top spot on the podium. Then come the awards:</p>

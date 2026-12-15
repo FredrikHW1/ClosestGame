@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { openDaily, useDailyOpen } from './lib/route';
 import type { RoomState } from './game/types';
 import { useStore } from './net';
+import { useScrollTop } from './lib/hooks';
 import { sfx, unlockAudio } from './lib/sound';
 import { Home } from './screens/Home';
 import { Lobby } from './screens/Lobby';
@@ -54,6 +55,9 @@ export function App() {
   useEffect(() => {
     document.body.dataset.screen = name;
   }, [name]);
+
+  // every new screen (and every rematch) starts at the top, not where the last one was scrolled to
+  useScrollTop(`${name} ${room?.gameId ?? ''}`);
 
   return (
     <>

@@ -37,6 +37,7 @@ Local multiplayer test (no internet needed): run `npm run signal:test` (fake Pee
 Playwright end-to-end scripts are in `test/e2e/` (Python, `pip install playwright`, `playwright install chromium`; run from the repo root with the servers up):
 - `p2p.py`: 4 players, full game, refreshes, rematch, host close. **Run this after any change to engine, net or p2p.**
 - `daily.py`: Daily 5. `cats.py`: custom categories plus auto-submit on timeout. `draw.py`: pixel editor. `pub.py`: public rooms (needs worker:test).
+- `ghosts.py`: dead players' guesses stay private, and new screens open at the top.
 - `test/bots.html` runs many WebRTC bot players for 40-player tests.
 
 Deploy = build, commit and push to `main` (after Fredrik says yes). Pages updates in about 1–2 minutes; tell him to hard-refresh (Cmd+Shift+R).
@@ -69,7 +70,7 @@ Deploy = build, commit and push to `main` (after Fredrik says yes). Pages update
 - Each round the worst guesses lose a heart. Everyone tied with the first losing spot also loses one. If everyone would lose, the round is void. Alive players who don't answer always lose a heart.
 - **Time runs out → whatever the player had typed counts** (clients send `draft` messages; the engine uses them in `endQuestion`).
 - Bonus heart: 2 bullseyes (within 1%; years use a 100-year scale) give +1 heart, up to a maximum of 9.
-- Eliminated players and people who join late are ghosts: they can guess, but it has no effect.
+- Eliminated players and people who join late are ghosts: they can guess, but it has no effect and **only they see it**. The engine strips ghost guesses (and their "answered" state) from what it sends to everyone else (`revealFor` / `publicPlayer` in `engine.ts`).
 
 ## Gotchas
 - **Never edit, reorder or delete existing rows in `questions.ts`**, or past and current dailies change for everyone. Only ever append new questions at the END. Dailies before `DAILY_V2_START` (Daily #5, 2026-12-06) deal from the first 333 rows (`DAILY_BASE_COUNT`). From `DAILY_V2_START` on they deal from the first `DAILY_V2_COUNT` rows (466) minus retired ones. Questions appended after row 466 only reach multiplayer until a new daily cutover is added.

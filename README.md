@@ -41,7 +41,7 @@ Put `closest.html` in a folder, rename it to `index.html`, and drag the folder o
 3. Guesses drop onto a number line and the answer slams down.
 4. **The worst guesses lose a heart.** Not answering in time also costs a heart.
 5. **Bullseye bonus:** land within 1% of the answer twice and you earn an extra heart. A small target meter shows your progress.
-6. Out of hearts? You become a **ghost**. Ghosts can keep guessing for fun (shown faded on the line) but can't affect the game.
+6. Out of hearts? You become a **ghost**. Ghosts can keep guessing for fun (only they see their own guess) but can't affect the game.
 7. Last survivor wins and takes the podium, followed by awards: Sharpshooter, Bullseye, Speed Demon and Wildest Guess.
 
 ### Settings

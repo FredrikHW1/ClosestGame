@@ -563,7 +563,8 @@ export class Engine {
     this.recomputeRanks();
     this.reveal = { answer: q.answer, unit: q.unit, year: !!q.year, fact: q.fact, results, voided };
 
-    const shown = results.filter((r) => r.value !== null).length;
+    // ghost guesses are private, so they don't make the reveal longer for everyone
+    const shown = results.filter((r) => r.value !== null && !r.ghost).length;
     const { total } = revealTimeline(shown);
     this.setPhase('reveal', total);
     this.schedule(total, 'afterReveal');
@@ -648,7 +649,7 @@ export class Engine {
     this.hooks.changed?.();
   }
 
-  private publicPlayer(p: Player): PublicPlayer {
+  private publicPlayer(p: Player, viewer: Player): PublicPlayer {
     return {
       id: p.id,
       name: p.name,
@@ -661,14 +662,21 @@ export class Engine {
       wins: p.stats.wins,
       charge: p.charge,
       connected: !!p.conn,
-      answered: p.guess !== null,
+      // a ghost's guess is private: nobody else even learns that they guessed
+      answered: p.guess !== null && (p.alive || p.id === viewer.id),
       isHost: p.id === this.hostId,
       late: p.late,
     };
   }
 
+  /** the round result as one player sees it: ghost guesses are only shown to the ghost who made them */
+  private revealFor(viewer: Player): RevealView | null {
+    if (!this.reveal || (this.phase !== 'reveal' && this.phase !== 'standings')) return null;
+    return { ...this.reveal, results: this.reveal.results.filter((r) => !r.ghost || r.playerId === viewer.id) };
+  }
+
   stateFor(viewer: Player, now = Date.now()): RoomState {
-    const players = this.standingOrder().map((p) => this.publicPlayer(p));
+    const players = this.standingOrder().map((p) => this.publicPlayer(p, viewer));
     const q = this.current;
     const showText = q && this.phase !== 'intro';
     return {
@@ -689,7 +697,7 @@ export class Engine {
             year: !!q.year,
           }
         : null,
-      reveal: this.phase === 'reveal' || this.phase === 'standings' ? this.reveal : null,
+      reveal: this.revealFor(viewer),
       awards: this.phase === 'podium' ? this.awards : null,
       aliveCount: this.alivePlayers.length,
       phaseStartedAt: this.phaseStartedAt,

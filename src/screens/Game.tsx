@@ -55,7 +55,7 @@ function Question({ room }: { room: RoomState }) {
       {ghost && !locked && (
         <div className="ghost-banner">
           <Icon name="ghost" px={2} />
-          {me?.late ? 'You joined mid-game: guess for fun, you play properly next game.' : "You're out, but ghosts can still guess for fun."}
+          {me?.late ? 'You joined mid-game: guess for fun (only you see it), you play properly next game.' : "You're out, but you can still guess for fun. Only you can see it."}
         </div>
       )}
       {me && me.alive && !locked && (

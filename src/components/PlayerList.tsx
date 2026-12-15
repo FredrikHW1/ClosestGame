@@ -7,7 +7,8 @@ import { BullseyeMeter, Hearts } from './Hearts';
 
 function Status({ p, room }: { p: PublicPlayer; room: RoomState }) {
   if (!p.connected) return <Icon name="plug" px={2} className="st-off" title="Disconnected" />;
-  if (room.phase === 'question') {
+  // whether a ghost is guessing is nobody else's business
+  if (room.phase === 'question' && (p.alive || p.id === room.you)) {
     return p.answered ? (
       <span className="st-check" title="Locked in">
         <Icon name="check" px={2} />

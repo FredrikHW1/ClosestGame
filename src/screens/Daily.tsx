@@ -19,6 +19,7 @@ import {
 import type { Question } from '../game/questions';
 import { AnswerForm } from '../components/AnswerForm';
 import { Countdown } from '../components/Countdown';
+import { useScrollTop } from '../lib/hooks';
 import { Logo, MuteButton } from '../components/TopBar';
 import { CatChip } from '../components/CatChip';
 import { formatNumber, withUnit } from '../lib/format';
@@ -262,6 +263,8 @@ export function Daily({ onExit }: { onExit: () => void }) {
     if (prog.shownAt !== null && Date.now() - prog.shownAt >= QUESTION_MS) answer(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useScrollTop(done ? 'done' : !started ? 'intro' : `${revealing ? 'reveal' : 'ask'} ${n}`);
 
   const stats = loadStats();
   const streak = liveStreak(stats, day);
